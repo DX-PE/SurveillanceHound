@@ -398,15 +398,15 @@ void button(Canvas &c, Rect r, std::string_view label, bool active = false) {
     c.button(r.x, r.y, r.w, label, active, r.h);
 }
 const char *titles[] = {
-    "HELLO, HOUND",   "CALIBRATE TOUCH",    "PICK YOUR PARTNER", "NAME YOUR HOUND",
-    "YOUR PRIVACY",   "SURVEILLANCE HOUND", "FIELD NOTES",       "DETECTORS",
-    "SETTINGS",       "DIAGNOSTICS",        "EVIDENCE DETAILS",  "RESEARCH LOGGING",
-    "RESET PROGRESS", "ALERT TYPES",        "SET UTC TIME",      "BATTERY SETUP",
-    "CLEAR LOGS",     "SELF TEST",          "SCENT BOOK",        "SCENT CARD",
-    "WARDROBE",       "QUIET ALERTS",       "IGNORED SCENTS",    "FOLLOW SCENT",
-    "ATMOSPHERE",     "DISPLAY OPTIONS",    "TAG WATCH",         "WATCH PROGRESS",
-    "SCREEN SAVER",   "IGNORE BACKUP",      "DETECTION COVERAGE"};
-static_assert(std::size(titles) == size_t(Screen::Coverage) + 1);
+    "HELLO, HOUND",   "CALIBRATE TOUCH",    "PICK YOUR PARTNER",  "NAME YOUR HOUND",
+    "YOUR PRIVACY",   "SURVEILLANCE HOUND", "FIELD NOTES",        "DETECTORS",
+    "SETTINGS",       "DIAGNOSTICS",        "EVIDENCE DETAILS",   "RESEARCH LOGGING",
+    "RESET PROGRESS", "ALERT TYPES",        "SET UTC TIME",       "BATTERY SETUP",
+    "CLEAR LOGS",     "SELF TEST",          "SCENT BOOK",         "SCENT CARD",
+    "WARDROBE",       "QUIET ALERTS",       "IGNORED SCENTS",     "FOLLOW SCENT",
+    "ATMOSPHERE",     "DISPLAY OPTIONS",    "TAG WATCH",          "WATCH PROGRESS",
+    "SCREEN SAVER",   "IGNORE BACKUP",      "DETECTION COVERAGE", "SOUND AND VIBRATION"};
+static_assert(std::size(titles) == size_t(Screen::Feedback) + 1);
 } // namespace
 const char *View::ignore_backup_message() const {
     if (demo)
@@ -707,6 +707,9 @@ void View::event(const Detection &d) {
         wake_for_alert();
         alert_detection = d;
         alert_until = now + 5000;
+        if (settings.vibration == 1 && d.demo == demo &&
+            (settings.enabled_categories & (1U << unsigned(d.category))))
+            haptics.start(now, d.score >= 80 ? Haptics::Pattern::Strong : Haptics::Pattern::Alert);
     } else if (alert_until && d.demo == alert_detection.demo) {
         const auto &pending = alert_detection;
         const bool same = samsung_identity(d) && samsung_identity(pending)
@@ -761,6 +764,7 @@ void View::next() {
         settings_page = 0;
 }
 void View::tap(int x, int y) {
+    haptics.cancel(); // Ignore, snooze, pause and other touches silence an active pulse.
     const Layout l(settings.portrait);
     if (x < 0 || y < 0 || x >= l.w || y >= l.h || screen == Screen::Calibration)
         return;
@@ -1281,6 +1285,23 @@ void View::tap(int x, int y) {
             diagnostic_page = (diagnostic_page + 1) % 3;
         if (Rect{l.w - 90, 35, 78, 24}.has(x, y))
             requests |= DiagnosticCopy;
+    } else if (screen == Screen::Feedback) {
+        if (l.row(0).has(x, y)) {
+            settings.sound = !settings.sound;
+            requests |= Save;
+        } else if (l.row(1).has(x, y)) {
+            settings.vibration = (settings.vibration + 1) % 3;
+            requests |= Save;
+        } else if (l.row(2).has(x, y)) {
+            const char *message = !settings.vibration ? "ENABLE VIBRATION FIRST"
+                                  : !demo && haptic_driver != HapticDriverState::Ready
+                                      ? vibration_status()
+                                  : haptics.start(now, Haptics::Pattern::Test)
+                                      ? (demo ? "VIBRATION PREVIEW / NO MOTOR" : "TEST PULSE")
+                                      : "WAIT 5 SECONDS BETWEEN TESTS";
+            std::snprintf(notice.data(), notice.size(), "%s", message);
+        } else if (l.more().has(x, y))
+            screen = Screen::Settings;
     } else if (screen == Screen::Settings) {
         if (l.more().has(x, y)) {
             settings_page = (settings_page + 1) % 6;
@@ -1337,8 +1358,8 @@ void View::tap(int x, int y) {
         } else if (settings_page == 2) {
             switch (row) {
             case 0:
-                settings.sound = !settings.sound;
-                break;
+                screen = Screen::Feedback;
+                return;
             case 1:
                 settings.threshold = settings.threshold == 80   ? 20
                                      : settings.threshold == 20 ? 50
@@ -2298,7 +2319,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             c.text(r.x + 10, r.y + 5, categories[index], ink, 2);
             c.text(r.x + r.w - 47, r.y + 5, enabled ? "ON" : "OFF", enabled ? mint : muted, 2);
             c.text(r.x + 10, r.y + (l.portrait ? 36 : 26),
-                   verified ? "POP-UP + SOUND / LOG KEPT" : "DEMO ONLY / NO LIVE RULE", muted, 1);
+                   verified ? "ALERT OUTPUTS / LOG KEPT" : "DEMO ONLY / NO LIVE RULE", muted, 1);
         }
         std::snprintf(text, sizeof(text), "NEXT PAGE / %d OF 5", alert_page + 1);
         button(c, l.more(), text);
@@ -2337,7 +2358,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                 }
             } else if (settings_page == 2) {
                 const char *labels[] = {
-                    settings.sound ? "SOUND: ON" : "SOUND: OFF",
+                    "SOUND AND VIBRATION",
                     settings.threshold == 80   ? "ALERTS: HIGH"
                     : settings.threshold == 50 ? "ALERTS: MED/HIGH"
                                                : "ALERTS: ALL",
@@ -2428,6 +2449,19 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                l.portrait ? 24 : 37);
         button(c, l.confirm(false), "CANCEL");
         button(c, l.confirm(true), "DELETE LOGS");
+        break;
+    case Screen::Feedback:
+        button(c, l.row(0), settings.sound ? "SOUND: ON" : "SOUND: OFF");
+        button(c, l.row(1),
+               !settings.vibration       ? "VIBRATION: OFF"
+               : settings.vibration == 1 ? "VIBE: ALERTS AND WATCH"
+                                         : "VIBE: WATCH ONLY");
+        button(c, l.row(2), "TEST VIBRATION", vibration_on());
+        c.text(16, l.row(3).y + 8, vibration_on() ? "CLICK WINDOW: ON" : "CLICK WINDOW: OFF",
+               vibration_on() ? mint : muted, 1);
+        c.text(16, l.row(3).y + 22, vibration_status(), muted, 1);
+        c.wrap(16, l.row(4).y + 4, notice.data(), l.portrait ? 44 : 70, amber, 1);
+        button(c, l.more(), "BACK TO ALERT SETTINGS");
         break;
     case Screen::SelfTest:
         c.text(16, 72, "DISPLAY / TOUCH / COLOR TEST", mint, 1);

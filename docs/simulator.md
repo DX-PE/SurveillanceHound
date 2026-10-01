@@ -43,3 +43,5 @@ On wide windows, scroll either control panel independently while keeping the dev
 - **Explore:** use the shortcuts below the display for Settings, Wardrobe, Scent Book, Detectors and the other screens.
 
 See the [control reference](controls.md), [hound care](hound-care.md) and [Follow Scent](follow-scent.md).
+
+The native launcher creates a fresh private build directory and removes it when it exits. For incremental builds, `--build-dir /path/to/trusted-build` explicitly reuses a developer-controlled CMake tree. Its cached configuration is executable input; only select a directory you trust.

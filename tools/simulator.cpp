@@ -44,8 +44,9 @@ constexpr const char *screens[] = {"Welcome",
                                    "Watch progress",
                                    "Screen saver",
                                    "Ignore backup",
-                                   "Detection coverage"};
-static_assert(std::size(screens) == size_t(ui::Screen::Coverage) + 1);
+                                   "Detection coverage",
+                                   "Sound and vibration"};
+static_assert(std::size(screens) == size_t(ui::Screen::Feedback) + 1);
 constexpr Rule flipper{"demo.flipper",
                        Category::FLIPPER,
                        Kind::Protocol,
@@ -154,6 +155,7 @@ struct Simulator {
             view.reset_progress();
     }
     void render(Frame &frame) {
+        view.update_haptics();
         std::ostringstream state;
         std::array<char, 80> escaped_name{};
         json_escape(settings.name.data(), escaped_name);
@@ -168,6 +170,8 @@ struct Simulator {
               << ",\"tag_watch_armed\":" << (view.tag_watch.armed ? "true" : "false")
               << ",\"tag_watch_warning\":" << (view.watch_warning() ? "true" : "false")
               << ",\"tag_watch_red\":" << (view.watch_red() ? "true" : "false")
+              << ",\"vibration_on\":" << (view.vibration_on() ? "true" : "false")
+              << ",\"vibration_mode\":" << unsigned(settings.vibration)
               << ",\"display_mode\":" << unsigned(view.display_mode)
               << ",\"brightness\":" << view.display_brightness()
               << ",\"outfit\":" << unsigned(view.collection().equipped)

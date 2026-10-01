@@ -44,6 +44,7 @@ void restart() {
 void same_saved(const storage::State &a, const storage::State &b) {
     CHECK(a.settings.name == b.settings.name);
     CHECK(a.settings.brightness == b.settings.brightness);
+    CHECK(a.settings.version == b.settings.version && a.settings.vibration == b.settings.vibration);
     CHECK(a.settings.portrait == b.settings.portrait);
     CHECK(a.pet.xp == b.pet.xp && a.pet.fullness == b.pet.fullness && a.pet.mood == b.pet.mood);
     CHECK(a.pet.meals == b.pet.meals && a.pet.decay_ms == 0);
@@ -135,6 +136,7 @@ int main() {
     const auto baseline = flash;
     auto changed = original;
     changed.settings.brightness = 80;
+    changed.settings.vibration = 2;
     changed.settings.portrait = true;
     changed.settings.name = {'S', 'C', 'O', 'U', 'T', 0};
     changed.pet.fullness = 15;
@@ -367,12 +369,44 @@ int main() {
     storage::StateV2 old_state2;
     old_state2.meal_key.fill(0x72);
     old_state2.pet.xp = 350;
+    old_state2.settings.vibration = 0xff; // Historical padding must never enable an output.
     old_state2.settings.name = {'R', 'O', 'V', 'E', 'R', 0};
     legacy_round_trip(old_state2, "state_v2");
     storage::StateV1 old_state1;
     old_state1.meal_key.fill(0x36);
     old_state1.pet.xp = 400;
     legacy_round_trip(old_state1, "state_v1");
+    // Upgrade an actual split V2 config record, including arbitrary padding.
+    for (unsigned mode : {0U, 1U, 2U, 3U, 255U}) {
+        flash = baseline;
+        restart();
+        uint32_t generation{};
+        std::memcpy(&generation, flash.at("system").at("generation").data(), sizeof(generation));
+        auto &blob = flash.at("hound_settings").at(generation % 2 ? "slot1" : "slot0");
+        const uint32_t settings_version = mode == 255 ? 2 : 3;
+        std::memcpy(blob.data() + 12, &settings_version, 4);
+        blob[12 + offsetof(Settings, vibration)] = mode;
+        uint32_t crc = ~0U;
+        for (size_t i = 12; i < blob.size(); ++i) {
+            crc ^= blob[i];
+            for (unsigned bit = 0; bit < 8; ++bit)
+                crc = (crc >> 1) ^ (0xedb88320U & -(crc & 1U));
+        }
+        crc = ~crc;
+        std::memcpy(blob.data() + 8, &crc, 4);
+        storage::State loaded;
+        CHECK(storage::load(loaded) == (mode != 3));
+        if (mode == 3)
+            continue;
+        auto expected = original;
+        expected.settings.vibration = mode == 255 ? 0 : mode;
+        same_saved(loaded, expected);
+        CHECK(storage::detail::persist(loaded));
+        restart();
+        storage::State again;
+        CHECK(storage::load(again));
+        same_saved(again, expected);
+    }
     CHECK(handles.empty());
     std::cout << checks << " production persistence and interrupted-save checks passed\n";
 }

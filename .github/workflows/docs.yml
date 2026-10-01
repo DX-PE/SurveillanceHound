@@ -57,7 +57,7 @@ jobs:
         run: zensical build --clean --strict
       - name: Check generated links and assets
         run: |
-          python tools/check_docs.py --site site
+          python tools/check_docs.py --site site --public
           python tools/build_flasher.py --check --output site/firmware
       - uses: actions/upload-artifact@v4
         with:

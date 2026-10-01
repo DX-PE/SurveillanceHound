@@ -100,6 +100,10 @@ template <class T> bool read_part(const char *space, uint32_t gen, T &data) {
         loaded.companion.unlock(p.pet.xp);
     }
     loaded.settings = c.settings;
+    if (loaded.settings.version == 2) {
+        loaded.settings.version = 3;
+        loaded.settings.vibration = 0; // Byte 34 was padding in the 40-byte V2 record.
+    }
     loaded.calibration = c.calibration;
     loaded.battery = c.battery;
     loaded.pet = p.pet;

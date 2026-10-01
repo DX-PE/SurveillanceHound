@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
+#include "sniffer/haptics.hpp"
 #include <cstdint>
 #include <span>
 namespace board {
@@ -30,6 +31,8 @@ bool button();
 void led(bool r, bool g, bool b);
 int battery_raw();
 void sound(unsigned effect, bool enabled);
+// DRV2605L + VG0832022D over the expansion I2C header.
+sniffer::HapticDriverState vibration(bool enabled, bool pulse, uint64_t now);
 bool mount_sd();
 void sleep();
 } // namespace board

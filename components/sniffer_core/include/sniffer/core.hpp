@@ -129,15 +129,19 @@ inline bool samsung_connected(const Detection &d) {
     return samsung_identity(d) && d.samsung.state == SamsungState::Connected;
 }
 struct Settings {
-    uint32_t version{2};
+    uint32_t version{3};
     uint32_t enabled_categories{(1U << category_count) - 1U};
     uint8_t threshold{50}, region{0}, brightness{70}, character{0};
     bool sound{}, low_feeding{}, reduced_animation{}, research{}, raw_ssid{}, onboarded{};
     bool ibeacon_alerts{};
     std::array<char, 13> name{'S', 'C', 'O', 'U', 'T', 0};
     bool portrait{}, rotation_locked{true};
+    // V3 uses one former padding byte; V2 migration must explicitly clear it.
+    uint8_t vibration{}; // 0 off, 1 ordinary alerts + Travel Watch, 2 Travel Watch only.
     uint32_t alert_categories{((1U << category_count) - 1U) & ~(1U << unsigned(Category::IBEACON))};
 };
+static_assert(sizeof(Settings) == 40 && offsetof(Settings, vibration) == 34 &&
+              offsetof(Settings, alert_categories) == 36);
 inline bool should_alert(const Settings &s, const Detection &d) {
     return unsigned(d.category) < category_count &&
            (s.alert_categories & (1U << unsigned(d.category))) && d.score >= s.threshold &&

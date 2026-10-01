@@ -203,6 +203,9 @@ void app_task(void *) {
         if (!button && was_button && !button_woke) {
             if (view.now - button_at >= 1000) {
                 state.settings.sound = false;
+                state.settings.vibration = 0;
+                view.haptics.cancel();
+                board::vibration(false, false, view.now);
                 save();
             } else if (view.screen == ui::Screen::Welcome) {
                 view.requests |= ui::Calibrate;
@@ -372,6 +375,9 @@ void app_task(void *) {
             }
             if (!view.demo && critical >= 5 && !sleeping) {
                 view.paused = true;
+                state.settings.vibration = 0;
+                view.haptics.cancel();
+                board::vibration(false, false, view.now);
                 radio::pause(true);
                 save();
                 sleeping = storage::sleep(state);
@@ -383,6 +389,10 @@ void app_task(void *) {
                               "SD FLUSH FAILED - CONNECT POWER");
             last_diag = view.now;
         }
+        view.update_haptics();
+        view.haptic_driver = board::vibration(!view.demo && state.settings.vibration &&
+                                                  state.settings.onboarded && !calibrating,
+                                              view.vibration_on(), view.now);
         // Aggregate USB health only: no addresses, names, tokens or radio payloads.
         static uint64_t last_health{};
         if ((!last_health && view.now >= 5000) ||

@@ -541,7 +541,7 @@ int main() {
     old.calibration.ax = 0.23f;
     storage::State current{};
     CHECK(storage::migrate(old, current));
-    CHECK(current.version == 5 && current.settings.version == 2);
+    CHECK(current.version == 5 && current.settings.version == 3);
     CHECK(current.pet.xp == 321 && current.pet.meals == 17 && current.settings.character == 5 &&
           current.settings.region == 1);
     CHECK(current.settings.name == old.settings.name && current.settings.research &&

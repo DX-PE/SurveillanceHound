@@ -22,7 +22,11 @@ struct State {
 // Frozen v2 layout for pre-completion Hound saves.
 struct StateV2 {
     uint32_t version{2};
-    Settings settings{};
+    Settings settings = [] {
+        Settings value{};
+        value.version = 2;
+        return value;
+    }();
     Pet pet{};
     board::Calibration calibration{};
     std::array<MealStamp, 32> recent{};
@@ -60,9 +64,12 @@ template <class S> inline bool valid_state(const S &s, uint32_t version) {
                         s.calibration.by, s.calibration.cy})
             if (!std::isfinite(f) || std::abs(f) > 100000)
                 return false;
-    if (s.version != version || v.version != (version == 1 ? 1U : 2U) || v.character >= 6 ||
-        v.region >= 2 || v.brightness > 100 || v.brightness < 1 || v.name.back() != 0 ||
-        s.pet.fullness > 100 || s.pet.mood > 100)
+    if (s.version != version ||
+        v.version != (version == 1   ? 1U
+                      : version == 2 ? 2U
+                                     : 3U) ||
+        v.character >= 6 || v.region >= 2 || v.brightness > 100 || v.brightness < 1 ||
+        v.name.back() != 0 || s.pet.fullness > 100 || s.pet.mood > 100)
         return false;
     if (v.threshold != 20 && v.threshold != 50 && v.threshold != 80)
         return false;
@@ -79,7 +86,7 @@ inline bool valid_current(const State &s) {
     for (const bool *p : {&s.settings.portrait, &s.settings.rotation_locked, &s.battery.enabled})
         if (*reinterpret_cast<const uint8_t *>(p) > 1)
             return false;
-    if (s.settings.alert_categories >> category_count)
+    if (s.settings.alert_categories >> category_count || s.settings.vibration > 2)
         return false;
     if (s.battery.enabled && !valid_battery(s.battery))
         return false;
@@ -97,6 +104,8 @@ inline bool migrate(const StateV2 &old, State &out) {
         return false;
     State next{};
     next.settings = old.settings;
+    next.settings.version = 3;
+    next.settings.vibration = 0; // Never interpret historical padding as an enabled motor.
     next.pet = old.pet;
     next.calibration = old.calibration;
     next.recent = old.recent;

@@ -145,3 +145,12 @@ Implemented a manual Travel Watch for repeated AirTag/Find My, Samsung, Tile and
 - [x] Give dog silhouettes a subtle light rim on dark themes and the saver, preserving breed colors and original Daylight appearance.
 
 These changes are software-verified and installed on the Hosyond board after safe eject; physical migration/backup/contrast acceptance checks remain pending. Increasing capacity does not establish continuity across rotating AirTag or Samsung identifiers.
+
+## Optional haptic feedback
+
+Keep total build cost low: preserve a board-and-USB base build, use optional commodity modules, and record delivered part costs before recommending purchases.
+
+- [x] VG0832022D 8mm LRA + DRV2605L support, persistent alert modes, quiet controls, calibration/status, manual test and wiring guide.
+- [ ] Validate the specified actuator, breakout, mounting, supply load and radio/SD behavior on hardware.
+
+See [vibration alerts](vibration.md).

@@ -27,6 +27,7 @@ nav = [
     { "Care and wardrobe" = "hound-care.md" },
     { "Appearance and screen saver" = "appearance.md" },
     { "Alerts, counts and ignores" = "alerts.md" },
+    { "Vibration alerts" = "vibration.md" },
     { "Travel Watch" = "tag-watch.md" },
     { "Follow Scent" = "follow-scent.md" },
     { "SD card and saved state" = "storage.md" },

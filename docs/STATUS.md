@@ -1,7 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Development status
 
-Updated **2026-09-24**. This is a **0.1.0 development build**, not a completed hardware-validated release.
+Updated **2026-10-01**. This is a **0.1.0 development build**, not a completed hardware-validated release.
+
+## Source update: October 1
+
+Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Watch / Watch only settings and a pulse test. Existing saves migrate with vibration disabled. This source update has not been installed on a board; motor and driver validation is pending. Local build/test temporary-directory protections and a public documentation artifact check are also included.
 
 ## Latest installed firmware
 

@@ -12,6 +12,7 @@ Read the [documentation](https://surveillancehound.dx.pe/) or [try the Hound in 
 - [Install from your browser](https://surveillancehound.dx.pe/flash/)
 - [Try the Hound](https://surveillancehound.dx.pe/lab/), [getting started](https://surveillancehound.dx.pe/getting-started/) and [emulator guide](https://surveillancehound.dx.pe/simulator/)
 - [Controls](https://surveillancehound.dx.pe/controls/), [hound care](https://surveillancehound.dx.pe/hound-care/) and [appearance](https://surveillancehound.dx.pe/appearance/)
+- [Optional vibration motor](https://surveillancehound.dx.pe/vibration/) — settings, safe driver wiring and motor choices
 - [Alerts and ignores](https://surveillancehound.dx.pe/alerts/), [Travel Watch](https://surveillancehound.dx.pe/tag-watch/) and [Follow Scent](https://surveillancehound.dx.pe/follow-scent/)
 - [Detection coverage](https://surveillancehound.dx.pe/DETECTIONS/), [storage](https://surveillancehound.dx.pe/storage/) and [privacy](https://surveillancehound.dx.pe/PRIVACY/)
 - [Build firmware](https://surveillancehound.dx.pe/BUILDING/), [run tests](https://surveillancehound.dx.pe/testing/) and [contribute](https://surveillancehound.dx.pe/CONTRIBUTING/)

@@ -33,14 +33,14 @@ The test automatically performs one 20-second pause, then continues receive-only
 
 The original 4 MB flash was backed up before testing, outside the repository, at:
 
-`/home/jascha/Documents/ChatGPT/Surveillance Sniffer/hardware-backups/esp32-c3-before-hound.bin`
+`/path/to/private-backups/esp32-c3-before-hound.bin`
 
 Backup SHA-256: `c0e705515fb42fa83b2d16823bc83633237b9ef7f235263c3cd7f536336bbf39`.
 
 To restore, stop serial monitoring and run the following with the same SDK environment:
 
 ```sh
-python -m esptool --chip esp32c3 --port /dev/ttyACM0 write-flash 0x0 "/home/jascha/Documents/ChatGPT/Surveillance Sniffer/hardware-backups/esp32-c3-before-hound.bin"
+python -m esptool --chip esp32c3 --port /dev/ttyACM0 write-flash 0x0 "/path/to/private-backups/esp32-c3-before-hound.bin"
 ```
 
 The backup may contain the board's previous private settings; it is not a distributable release artifact. E32R40T display/touch, SD/NVS durability, battery/audio, calibrated power and eight-hour soak tests remain pending.

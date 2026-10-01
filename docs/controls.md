@@ -9,7 +9,9 @@ The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the em
 |---|---|
 | Home → Start/Stop sniffing | Pause/resume scanning; show the sleeping hound while stopped |
 | Settings → More: Display → Rotation lock / View | Unlock, choose landscape or portrait, then lock the chosen orientation |
-| Settings → More: Display → Alert types | Toggle pop-ups and sounds per category while retaining sightings; the confidence threshold still applies |
+| Settings → More: Display → Alert types | Toggle pop-ups, sounds and vibration per category while retaining sightings; the confidence threshold still applies |
+| Settings → Alerts → Sound and Vibration | Independent sound/vibration switches and a motor test; [driver wiring is required](vibration.md) |
+| Hold BOOT for one second | Turn sound and vibration off |
 | Detectors | Enable or disable observation processing for each category |
 | Home → BOOK | Browse all 19 field-guide cards, statistics and recent evidence |
 | Scent Book → COVERAGE | Five help pages on supported signals, silent devices and detection limits; Back returns to the same book page |
@@ -32,7 +34,7 @@ Settings always opens on **Hound**, with **Wardrobe, Atmosphere, Scent Book, Ign
 
 ## Detector switches and alert switches
 
-| Setting | New observations and logs | Pop-ups and sound |
+| Setting | New observations and logs | Pop-ups, sound and vibration |
 | --- | --- | --- |
 | SCAN → Detectors → category disabled | Stops new detections for that category; existing history remains | Off for that category |
 | Settings → Alert types → category off | Continues | Off for that category |

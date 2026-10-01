@@ -3,6 +3,8 @@
 
 A log entry, an alert and a meal are different events. Turning off a category's **alerts** retains sightings; turning off its **detector** stops new detections. See the [settings comparison](controls.md#detector-switches-and-alert-switches).
 
+Optional [vibration alerts](vibration.md) follow the same alert eligibility and quiet controls. Sound and vibration have separate switches.
+
 ## Recent signals
 
 The home **Strong / Likely** totals count distinct identities (a supported Samsung broadcast ID, otherwise radio/address/type) seen within the last **90 seconds**, using the highest current confidence when several categories match one identity. Repeated updates refresh that identity instead of adding another count. The totals reuse the 128-entry detection cache, refresh every two seconds, and expire while sniffing is stopped. They are recent signals, not a verified inventory of physical tags: a broadcast-ID change or an unsupported address rotation can temporarily add an identity, and Apple Find My clues also occur on compatible products other than AirTags. Disabled detector categories are excluded. Sound mute, snooze and per-device Ignore silence alerts but do not hide observed signals; Scent Book and logs continue counting emitted observations. Demo samples never add to the real totals.

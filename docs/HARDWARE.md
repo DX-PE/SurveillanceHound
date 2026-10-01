@@ -46,14 +46,14 @@ The receive-only ESP32-C3 harness was tested with the shared radio scheduler, pa
 
 The user replaced the C3 with the Hosyond 4-inch display board. USB enumerates as a CH340 serial converter (`1a86:7523`) at `/dev/ttyUSB0`, stable path `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`. ROM interrogation reports ESP32-D0WD-V3 revision 3.1, dual core, 40 MHz crystal and 4 MB flash (flash ID manufacturer `c4`, device `6016`). The panel/touch revision still requires visual confirmation; USB identification alone does not identify the LCD controller.
 
-A full 4,194,304-byte pre-Hound flash backup was saved outside the repository at `/home/jascha/Documents/ChatGPT/Surveillance Sniffer/hardware-backups/hosyond-4inch-before-hound-20260922.bin`. Its SHA-256 is `445f6fcb210442777f04028f3ad2022bd1c7231b5d9907309d8514f863978315`. Retain it locally; it includes the board's original settings. The original partition map used NVS at `0x9000/0x5000`, OTA data at `0xe000/0x2000`, app0 at `0x10000/0x300000`, SPIFFS at `0x310000/0xe0000` and coredump at `0x3f0000/0x10000`.
+A full 4,194,304-byte pre-Hound flash backup was saved outside the repository at `/path/to/private-backups/hosyond-4inch-before-hound-20260922.bin`. Its SHA-256 is `445f6fcb210442777f04028f3ad2022bd1c7231b5d9907309d8514f863978315`. Retain it locally; it includes the board's original settings. The original partition map used NVS at `0x9000/0x5000`, OTA data at `0xe000/0x2000`, app0 at `0x10000/0x300000`, SPIFFS at `0x310000/0xe0000` and coredump at `0x3f0000/0x10000`.
 
 The current release-profile build, including Dog Park and Follow Scent, was written at the standard bootloader/partition/application offsets. Esptool verified the written hashes. Application: 1,195,552 bytes; SHA-256 `34c0bdace02b3ce2cf288749b0b4445e035caf552ecaa8c62fb916670cd56f78`. Existing NVS was not erased. The ESP-IDF 6.0.2 bootloader loaded the application successfully and firmware reached SD initialization. The initial serial capture reports `sdmmc_card_init failed (0x107)`; SD is unavailable. Display appearance, three-point touch calibration and first-run completion require the user's physical observations. This is not a completed hardware acceptance test.
 
 To restore the complete original image if needed, stop serial monitoring and use the pinned SDK's esptool:
 
 ```sh
-python -m esptool --chip esp32 --port /dev/ttyUSB0 write-flash 0x0 "/home/jascha/Documents/ChatGPT/Surveillance Sniffer/hardware-backups/hosyond-4inch-before-hound-20260922.bin"
+python -m esptool --chip esp32 --port /dev/ttyUSB0 write-flash 0x0 "/path/to/private-backups/hosyond-4inch-before-hound-20260922.bin"
 ```
 
 ### Display polarity correction
@@ -261,3 +261,7 @@ A new Hosyond E32R40T (ESP32-D0WD-V3 revision 3.1, 4 MB flash, CH340 USB, no SD 
 Recovery used the unchanged alpha.1 factory image: 1,353,968 bytes, SHA-256 `1b6a98bfac9509b103417d63a970310cb0cbe05c962585e6f02b48118cc06ed7`. A direct serial test of esptool-js 0.7.0 wrote the complete image at 115200 baud and verified device MD5 `cb1252ab3cf12989b6b1ee9dcb3e3044`. After reset, all six application segments loaded and the Hound health report appeared with 145,524 bytes free heap. The missing-card initialization message is expected with no SD inserted. Private raw readback and serial logs remain outside the repository.
 
 The web integration now verifies downloaded size/SHA-256 before erase and the full device checksum after writing. State-machine tests reject bad downloads, incomplete writes and lost serial connections without a success event. The direct serial recovery is not a browser end-to-end test; a repeat installation through the published page and physical display confirmation remain acceptance checks.
+
+## Optional vibration motor
+
+The [vibration guide](vibration.md) covers the VG0832022D / DRV2605L driver, I²C expansion-header wiring and bench checks. Firmware support is implemented; no LRA wiring or power measurements have been validated on hardware yet.

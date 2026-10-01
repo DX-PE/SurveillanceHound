@@ -2,8 +2,10 @@
 #include "board.hpp"
 #include "driver/dac_oneshot.h"
 #include "driver/gpio.h"
+#include "driver/i2c_master.h"
 #include "driver/ledc.h"
 #include "driver/spi_master.h"
+#include "drv2605.hpp"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_sleep.h"
 #include "esp_vfs_fat.h"
@@ -20,6 +22,38 @@ spi_device_handle_t display{}, digitizer{};
 adc_oneshot_unit_handle_t adc{};
 dac_oneshot_handle_t dac{};
 bool portrait_mode{true};
+struct HapticBus {
+    i2c_master_bus_handle_t bus{};
+    i2c_master_dev_handle_t device{};
+    bool init() {
+        if (device)
+            return true;
+        if (!bus) {
+            i2c_master_bus_config_t config{};
+            config.i2c_port = I2C_NUM_0;
+            config.sda_io_num = gpio_num_t(i2c_data);
+            config.scl_io_num = gpio_num_t(i2c_clk);
+            config.clk_source = I2C_CLK_SRC_DEFAULT;
+            config.glitch_ignore_cnt = 7;
+            if (i2c_new_master_bus(&config, &bus) != ESP_OK)
+                return false;
+        }
+        i2c_device_config_t config{};
+        config.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+        config.device_address = Drv2605::address;
+        config.scl_speed_hz = 100000;
+        config.scl_wait_us = 2000;
+        return i2c_master_bus_add_device(bus, &config, &device) == ESP_OK;
+    }
+    bool write(uint8_t reg, uint8_t value) {
+        const uint8_t bytes[]{reg, value};
+        return device && i2c_master_transmit(device, bytes, sizeof(bytes), 10) == ESP_OK;
+    }
+    bool read(uint8_t reg, uint8_t &value) {
+        return init() && i2c_master_transmit_receive(device, &reg, 1, &value, 1, 10) == ESP_OK;
+    }
+} haptic_bus;
+Drv2605 haptic_driver;
 void command(uint8_t cmd, std::span<const uint8_t> data = {}) {
     gpio_set_level(gpio_num_t(tft_dc), 0);
     spi_transaction_t t{};
@@ -44,6 +78,10 @@ uint16_t conversion(uint8_t cmd) {
     return uint16_t((uint16_t(t.rx_data[1]) << 8) | t.rx_data[2]) >> 3;
 }
 } // namespace
+sniffer::HapticDriverState vibration(bool enabled, bool pulse, uint64_t now) {
+    // Called only by the UI task. No I2C allocation while the option stays off.
+    return haptic_driver.update(haptic_bus, enabled, pulse, now);
+}
 bool init() {
     gpio_config_t outputs{};
     outputs.mode = GPIO_MODE_OUTPUT;

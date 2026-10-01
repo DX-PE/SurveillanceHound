@@ -44,6 +44,16 @@ async function step(action = 'frame', a = 0, b = 0, advance = 125) {
 }
 try {
   assert.equal((await step()).width, 480);
+  await step('screen', 8);
+  await step('tap', 30, 250); // Display page.
+  await step('tap', 30, 250); // Alerts page.
+  assert.equal((await step('tap', 30, 76)).screen, 'Sound and vibration');
+  assert.equal((await step('tap', 30, 110)).vibration_mode, 1);
+  assert.equal((await step('tap', 30, 145)).vibration_on, true);
+  assert.equal((await step('frame', 0, 0, 200)).vibration_on, false);
+  assert.equal((await step('tap', 30, 110)).vibration_mode, 2);
+  await step('reset');
+
   assert.equal((await step('tap', 330, 240)).paused, true);
   assert.equal((await step('inject', 0, 66)).events, 0);
   assert.equal((await step('tap', 330, 240)).paused, false);

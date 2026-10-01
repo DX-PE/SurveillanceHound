@@ -75,8 +75,9 @@ extern "C" int __wrap_ftruncate(int fd, off_t n) {
     return fail_truncate ? -1 : __real_ftruncate(fd, n);
 }
 int main() {
-    auto dir = fs::temp_directory_path() / ("hound-recovery-test-" + std::to_string(getpid()));
-    fs::create_directories(dir);
+    auto name = (fs::temp_directory_path() / "hound-recovery-test-XXXXXX").string();
+    CHECK(mkdtemp(name.data()) != nullptr);
+    const fs::path dir{name};
     const auto directory = dir.string();
     const auto log = dir / "history.JSONL";
     const auto complete = row();

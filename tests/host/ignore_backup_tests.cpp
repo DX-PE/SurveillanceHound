@@ -68,8 +68,9 @@ extern "C" size_t __wrap_fwrite(const void *p, size_t size, size_t n, FILE *f) {
     return __real_fwrite(p, size, fault == 2 ? n / 2 : n, f);
 }
 int main() {
-    auto dir = fs::temp_directory_path() / ("hound-ignore-test-" + std::to_string(getpid()));
-    fs::create_directories(dir);
+    auto name = (fs::temp_directory_path() / "hound-ignore-test-XXXXXX").string();
+    CHECK(mkdtemp(name.data()) != nullptr);
+    const fs::path dir{name};
     auto base = (dir / "board").string();
     auto slot0 = base + "-0.BIN", slot1 = base + "-1.BIN";
     std::array<uint8_t, 32> key{}, other{};

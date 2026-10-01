@@ -5,13 +5,54 @@
 import argparse
 from collections import Counter
 from html.parser import HTMLParser
+from html import unescape
 import os
+import json
 from pathlib import Path
 import re
 import tomllib
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+PRIVATE_MARKER = "publication: private"
+PUBLIC_TEXT = re.compile(
+    r"(?:/home/|/Users/)[^/\s<>\"]+/|[A-Z]:[\\/]Users[\\/][^\\/\s<>\"]+[\\/]"
+    r"|git\.dx\.pe|\b(?:ChatGPT|Codex|OpenAI|coding[ -]agents?)\b",
+    re.I,
+)
+
+
+def publication_errors(text, label):
+    # Parse real JSON first, including escaped slashes and Windows separators.
+    try:
+        value = json.loads(text)
+    except (ValueError, RecursionError):
+        pass
+    else:
+        pending = [value]
+        strings = []
+        while pending:
+            item = pending.pop()
+            if isinstance(item, str):
+                strings.append(item)
+            elif isinstance(item, list):
+                pending.extend(item)
+            elif isinstance(item, dict):
+                pending.extend(item.keys())
+                pending.extend(item.values())
+        text = "\n".join(strings)
+    # Site text can also be HTML-escaped, URL-encoded, or JSON Unicode-escaped.
+    for _ in range(8):
+        decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), text)
+        decoded = unescape(unquote(decoded))
+        if decoded == text:
+            break
+        text = decoded
+    return (
+        [f"{label}: private development text in public output"]
+        if PUBLIC_TEXT.search(text)
+        else []
+    )
 
 
 def nav_paths(value):
@@ -39,7 +80,7 @@ def markdown_files(root):
                 yield Path(directory, name).relative_to(root).as_posix()
 
 
-def check_sources(root):
+def check_sources(root, public=False):
     config = tomllib.loads((root / "zensical.toml").read_text())["project"]
     docs = root / config["docs_dir"]
     listed = list(nav_paths(config["nav"]))
@@ -53,6 +94,14 @@ def check_sources(root):
     ]
     imports = set()
     for page in docs.rglob("*.md"):
+        text = page.read_text()
+        if PRIVATE_MARKER in text:
+            if public:
+                errors.append(
+                    f"{page.relative_to(root)}: private development page in public source"
+                )
+        else:
+            errors += publication_errors(text, page.relative_to(root))
         for name in re.findall(r'^--8<-- "([^"]+)"$', page.read_text(), re.MULTILINE):
             target = (root / name).resolve()
             if not target.is_relative_to(root) or not target.is_file():
@@ -70,6 +119,14 @@ def check_sources(root):
                 f"Missing documentation entry point: {source} -> {destination}"
             )
     covered = {f"{config['docs_dir']}/{p}" for p in pages} | imports | set(entry_points)
+    for name in (
+        "README.md",
+        "CONTRIBUTING.md",
+        "data/provenance.yaml",
+        "assets/ATTRIBUTION.md",
+    ):
+        if (root / name).is_file():
+            errors += publication_errors((root / name).read_text(), name)
     errors += [
         f"Markdown is not covered by the site: {p}"
         for p in sorted(set(markdown_files(root)) - covered)
@@ -94,7 +151,7 @@ class Page(HTMLParser):
                 self.links.append(attrs[attribute])
 
 
-def check_site(site):
+def check_site(site, public=False):
     site = site.resolve()
     pages = {}
     for path in site.rglob("*.html"):
@@ -102,6 +159,22 @@ def check_site(site):
         parsed.feed(path.read_text())
         pages[path] = parsed
     errors = []
+    if public:
+        for path in site.rglob("*"):
+            if path.is_file() and path.suffix.lower() in {
+                ".html",
+                ".json",
+                ".txt",
+                ".xml",
+                ".yaml",
+                ".md",
+            }:
+                text = path.read_text(errors="replace")
+                errors += publication_errors(text, path.relative_to(site))
+                if PRIVATE_MARKER in text:
+                    errors.append(
+                        f"{path.relative_to(site)}: private development page in public output"
+                    )
     if site / "index.html" not in pages:
         return ["Missing built site/index.html"], 0
     for source, page in pages.items():
@@ -141,10 +214,15 @@ def main():
     parser.add_argument(
         "--site", type=Path, help="Also validate a generated site directory"
     )
+    parser.add_argument(
+        "--public",
+        action="store_true",
+        help="Reject private text/pages in the built publication artifact",
+    )
     args = parser.parse_args()
-    errors, page_count, import_count = check_sources(ROOT)
+    errors, page_count, import_count = check_sources(ROOT, public=args.public)
     if args.site:
-        site_errors, built_count = check_site(args.site)
+        site_errors, built_count = check_site(args.site, public=args.public)
         errors += site_errors
         print(f"Checked local links, assets and anchors in {built_count} built pages.")
     if errors:

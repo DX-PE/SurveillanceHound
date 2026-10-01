@@ -4,6 +4,7 @@
 #include "sniffer/companion.hpp"
 #include "sniffer/display.hpp"
 #include "sniffer/follow.hpp"
+#include "sniffer/haptics.hpp"
 #include "sniffer/tag_watch.hpp"
 namespace sniffer::ui {
 enum class Screen {
@@ -37,7 +38,8 @@ enum class Screen {
     WatchProgress,
     IdleDisplay,
     IgnoreBackup,
-    Coverage
+    Coverage,
+    Feedback
 };
 enum Request : uint32_t {
     Save = 1,
@@ -262,6 +264,44 @@ class View {
             follow.observe(o, synthetic);
     }
     uint32_t requests{};
+    Haptics haptics{};
+    HapticDriverState haptic_driver{HapticDriverState::Off};
+    const char *vibration_status() const {
+        if (demo)
+            return "PREVIEW / NO HARDWARE OUTPUT";
+        switch (haptic_driver) {
+        case HapticDriverState::Off:
+            return "DRV2605L: OFF";
+        case HapticDriverState::Calibrating:
+            return "DRV2605L: CALIBRATING";
+        case HapticDriverState::Ready:
+            return "DRV2605L: READY";
+        case HapticDriverState::Missing:
+            return "DRV2605L NOT FOUND / OFF THEN ON";
+        default:
+            return "VIBE ERROR / CHECK WIRING / RETRY";
+        }
+    }
+    void update_haptics() {
+        const bool testing = haptics.pattern == Haptics::Pattern::Test && haptics.active(now);
+        if (!settings.vibration || !settings.onboarded || screen == Screen::Calibration ||
+            (!demo && haptic_driver != HapticDriverState::Ready) ||
+            (!testing && (!listening() || snoozed_until() > now))) {
+            haptics.cancel();
+            return;
+        }
+        if (!testing) {
+            if (watch_warning())
+                haptics.start(now, Haptics::Pattern::Watch);
+            else if (haptics.pattern == Haptics::Pattern::Watch)
+                haptics.cancel();
+            if (settings.vibration == 2 && haptics.pattern != Haptics::Pattern::Watch)
+                haptics.cancel();
+        }
+    }
+    bool vibration_on() const {
+        return settings.vibration && haptics.on(now);
+    }
     uint64_t now{}, alert_until{}, meal_until{}, happy_until{};
     Category meal_category{Category::FLIPPER};
     Detection alert_detection{}, detail_detection{};

@@ -3,8 +3,8 @@
 """Build and serve the actual firmware UI as a loopback-only, in-memory simulator."""
 
 import argparse
+from contextlib import contextmanager
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -154,24 +154,24 @@ def serve(executable, port):
         simulator.close()
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument(
-        "--build-dir",
-        type=Path,
-        default=Path(tempfile.gettempdir()) / f"surveillance-hound-local-{os.getuid()}",
-    )
-    args = parser.parse_args()
-    if not 1024 <= args.port <= 65535:
-        parser.error("Choose a port between 1024 and 65535")
+@contextmanager
+def build_directory(requested=None):
+    if requested is not None:
+        # An explicit CMake build tree is executable input selected by the developer.
+        yield Path(requested)
+    else:
+        with tempfile.TemporaryDirectory(prefix="surveillance-hound-local-") as name:
+            yield Path(name)
+
+
+def run(build_dir, port):
     subprocess.run(
         [
             "cmake",
             "-S",
             str(ROOT),
             "-B",
-            str(args.build_dir),
+            str(build_dir),
             "-G",
             "Ninja",
             "-DSNIFFER_HOST=ON",
@@ -180,7 +180,27 @@ if __name__ == "__main__":
         check=True,
     )
     subprocess.run(
-        ["cmake", "--build", str(args.build_dir), "--target", "simulator_worker"],
+        ["cmake", "--build", str(build_dir), "--target", "simulator_worker"],
         check=True,
     )
-    serve(args.build_dir / "simulator_worker", args.port)
+    serve(build_dir / "simulator_worker", port)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--build-dir",
+        type=Path,
+        help="Reuse a trusted CMake build tree (its cached configuration can execute code). "
+        "The default is a fresh private temporary directory, removed on exit.",
+    )
+    args = parser.parse_args()
+    if not 1024 <= args.port <= 65535:
+        parser.error("Choose a port between 1024 and 65535")
+    with build_directory(args.build_dir) as directory:
+        run(directory, args.port)
+
+
+if __name__ == "__main__":
+    main()
