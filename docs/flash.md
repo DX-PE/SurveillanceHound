@@ -3,7 +3,7 @@
 
 <div class="hound-hero" markdown>
 
-<div class="hound-kicker">USB INSTALL · INITIAL ALPHA RELEASE</div>
+<div class="hound-kicker">USB INSTALL · ALPHA RELEASE</div>
 
 ## Bring your Hound home.
 
