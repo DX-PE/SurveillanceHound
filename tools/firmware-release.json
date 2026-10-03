@@ -1,13 +1,13 @@
 {
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "name": "Surveillance Hound",
   "board": "Hosyond 4-inch / LCDWiki E32R40T",
   "chip": "ESP32",
-  "source_commit": "c7737030b2bc5de3aa419e21fbec1a3830b9c2e3",
-  "release_url": "https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.1",
-  "firmware_url": "https://github.com/DX-PE/SurveillanceHound/releases/download/v0.1.0-alpha.1/surveillance-hound-v0.1.0-alpha.1-factory.bin",
-  "filename": "surveillance-hound-v0.1.0-alpha.1-factory.bin",
+  "source_commit": "68fb7aefb202d5a5c684bf7f81209deb3812863e",
+  "release_url": "https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.2",
+  "firmware_url": "https://github.com/DX-PE/SurveillanceHound/releases/download/v0.1.0-alpha.2/surveillance-hound-v0.1.0-alpha.2-factory.bin",
+  "filename": "surveillance-hound-v0.1.0-alpha.2-factory.bin",
   "offset": 0,
-  "size": 1353968,
-  "sha256": "1b6a98bfac9509b103417d63a970310cb0cbe05c962585e6f02b48118cc06ed7"
+  "size": 1377344,
+  "sha256": "58188f524d585b3f4a0bf637bf646ca9dd3f4512bd2aab581be13c25e37b3ba7"
 }

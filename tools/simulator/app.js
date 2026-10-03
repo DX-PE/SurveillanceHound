@@ -46,7 +46,7 @@ function display({state, frame}) {
   document.querySelector('#mood').textContent = state.mood;
   document.querySelector('#fullness').textContent = state.fullness;
   document.querySelector('#events').textContent = state.events;
-  document.querySelector('#state').textContent = `Device screen: ${state.screen} · Display: ${["awake", "dimmed", "bouncing hound", "off"][state.display_mode]} · ${state.paused ? "Sleeping" : "Sniffing"} · Demo XP: ${state.preview_xp} · Scents: ${state.discoveries}/19${state.snoozed ? " · Alerts snoozed" : ""}`;
+  document.querySelector('#state').textContent = `Device screen: ${state.screen} · Display: ${["awake", "dimmed", "bouncing hound", "off"][state.display_mode]} · ${state.paused ? "Sleeping" : "Sniffing"} · Demo XP: ${state.preview_xp} · Scents: ${state.discoveries}/21${state.snoozed ? " · Alerts snoozed" : ""}`;
   document.querySelector('#connection').textContent = transport.label;
 }
 function fail(error) {
