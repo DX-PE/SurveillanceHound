@@ -77,8 +77,35 @@ bool matches(const Rule &r, const Observation &o) {
     case Kind::Protocol:
         if (v == "pwnagotchi")
             return o.radio == Radio::Wifi && o.pwnagotchi;
+        if (v == "wifi_remote_id")
+            return o.radio == Radio::Wifi && o.subtype == 8 && o.wifi_remote_id;
         if (o.radio != Radio::Ble)
             return false;
+        if (v == "dult")
+            return o.service_len >= 4 && hex_prefix("B2FC", o.service) &&
+                   parse_tracker_state(std::span(o.service).first(o.service_len)) !=
+                       TrackerState::Unavailable;
+        if (v == "omi_wearable")
+            return (name == "Omi" || name == "omi" || name.starts_with("Omi-") ||
+                    name.starts_with("omi-")) &&
+                   o.uuid128_count && hex_prefix("19B10000E8F2537E4F6CD104768A1214", o.uuids128[0]);
+        if (v == "target_beacon")
+            return o.manufacturer_len == 25 &&
+                   hex_prefix("4C0002155993A94C7D974DF79ABFE493BFD5D000", o.manufacturer) &&
+                   int8_t(o.manufacturer[24]) >= -126 && int8_t(o.manufacturer[24]) <= 20;
+        if (v == "eddystone") {
+            if (o.service_len < 4 || !hex_prefix("AAFE", o.service))
+                return false;
+            const auto n = o.service_len;
+            const auto &s = o.service;
+            return (s[2] == 0x00 && n == 22 && s[20] == 0 && s[21] == 0) ||
+                   (s[2] == 0x10 && n >= 6 && n <= 22 && s[4] <= 3) ||
+                   (s[2] == 0x20 && n == 16 && s[3] == 0) || (s[2] == 0x30 && n == 12);
+        }
+        if (v == "nest_camera")
+            return o.service_len == 19 && hex_prefix("AFFE100100015A23", o.service) &&
+                   (o.service[8] == 13 || o.service[8] == 14 || o.service[8] == 16) &&
+                   o.service[9] == 0 && o.service[18] <= 1;
         if (v == "apple_find_my")
             return o.manufacturer_len == 29 && hex_prefix("4C001219", o.manufacturer);
         if (v == "ibeacon")
@@ -227,6 +254,10 @@ size_t Engine::ingest(const Observation &o, const Settings &settings, std::span<
             d.address_type = o.address_type;
             d.samsung = d.category == Category::SAMSUNG_TAG && o.radio == Radio::Ble ? o.samsung
                                                                                      : SamsungTag{};
+            d.tracker_state =
+                (d.category == Category::GOOGLE_TAG || d.category == Category::DULT_TAG)
+                    ? o.tracker_state
+                    : TrackerState::Unavailable;
             d.channel = o.channel;
             d.rssi_min = std::min(d.rssi_min, o.rssi);
             d.rssi_max = std::max(d.rssi_max, o.rssi);
@@ -279,6 +310,7 @@ size_t Engine::ingest(const Observation &o, const Settings &settings, std::span<
         d.score = static_cast<uint8_t>(score);
         const bool due = !e->emitted || o.ms - e->emitted >= 30000 ||
                          d.samsung.state != e->emitted_samsung_state ||
+                         d.tracker_state != e->emitted_tracker_state ||
                          (d.score >= 80   ? 3
                           : d.score >= 50 ? 2
                           : d.score >= 20 ? 1
@@ -290,6 +322,7 @@ size_t Engine::ingest(const Observation &o, const Settings &settings, std::span<
             out[n++] = d;
             e->emitted = std::max<uint64_t>(1, o.ms);
             e->emitted_samsung_state = d.samsung.state;
+            e->emitted_tracker_state = d.tracker_state;
             next_emit_ = o.ms + 100;
         }
     }

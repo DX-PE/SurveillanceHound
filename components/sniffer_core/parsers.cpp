@@ -94,7 +94,14 @@ bool parse_wifi(std::span<const uint8_t> frame, Observation &output) {
                 return false;
             std::copy(v.begin(), v.end(), pwn.begin() + pwn_size);
             pwn_size += n;
-        } else if (type == 221 && n >= 3 && o.vendor_len == 0) {
+        } else if (type == 221 && n >= 3) {
+            if (o.subtype == 8 && !o.wifi_remote_id &&
+                parse_wifi_remote_id(v, std::span(o.service).first<29>())) {
+                o.wifi_remote_id = true;
+                o.service_len = 29;
+            }
+            if (o.vendor_len)
+                continue;
             o.vendor_fingerprint = 2166136261U;
             for (size_t j = 0; j < std::min<size_t>(4, v.size()); ++j)
                 o.vendor_fingerprint = (o.vendor_fingerprint ^ v[j]) * 16777619U;
@@ -201,7 +208,48 @@ bool parse_ble(std::span<const uint8_t> data, Observation &output) {
         }
     }
     parse_samsung_tag(std::span(o.service).first(o.service_len), o.samsung);
+    o.tracker_state = parse_tracker_state(std::span(o.service).first(o.service_len));
     output = o;
+    return true;
+}
+TrackerState parse_tracker_state(std::span<const uint8_t> s) {
+    if ((s.size() == 23 || s.size() == 24) && s[0] == 0xaa && s[1] == 0xfe) {
+        if (s[2] == 0x40)
+            return TrackerState::Normal;
+        if (s[2] == 0x41)
+            return TrackerState::Separated;
+    }
+    // DULT draft-ietf-dult-accessory-protocol-00: UUID, network ID, flags,
+    // then at most 22 proprietary bytes. Reject unknown reserved flag bits.
+    if (s.size() >= 4 && s.size() <= 26 && s[0] == 0xb2 && s[1] == 0xfc && !(s[3] & 0xfe))
+        return s[3] & 1 ? TrackerState::NearOwner : TrackerState::Separated;
+    return TrackerState::Unavailable;
+}
+bool parse_wifi_remote_id(std::span<const uint8_t> p, std::span<uint8_t, 29> out) {
+    // Vendor OUI/type, counter, pack header/version, message size, count.
+    if (p.size() < 8 || p[0] != 0xfa || p[1] != 0x0b || p[2] != 0xbc || p[3] != 0x0d ||
+        p[5] != 0xf2 || p[6] != 25 || !p[7] || p[7] > 9 || p.size() != 8U + 25U * p[7])
+        return false;
+    std::array<uint8_t, 29> selected{}, candidate{0xfa, 0xff, 0x0d, p[4]};
+    bool found = false;
+    for (size_t i = 0; i < p[7]; ++i) {
+        auto m = p.subspan(8 + 25 * i, 25);
+        const unsigned type = m[0] >> 4;
+        if ((m[0] & 15) != 2 || type > 5)
+            return false;
+        if (type == 0 || type == 1 || type == 4) {
+            std::copy(m.begin(), m.end(), candidate.begin() + 4);
+            RemoteId decoded{};
+            if (!parse_remote_id(candidate, decoded))
+                return false;
+            if (!found)
+                selected = candidate;
+            found = true;
+        }
+    }
+    if (!found)
+        return false;
+    std::copy(selected.begin(), selected.end(), out.begin());
     return true;
 }
 bool parse_pwnagotchi(std::span<const uint8_t> data, std::span<char> name) {

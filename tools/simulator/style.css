@@ -95,6 +95,8 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 .device {
   /* Fit either orientation inside the same stationary recording area. */
+  min-width: 0;
+  max-width: calc(100% - 28px);
   width: min(624px, calc(100cqw - 28px), calc((100cqh - 96px) * 1.5 + 34px));
   background: linear-gradient(135deg, #322637, #211b2b);
   border: 1px solid #59415f;
@@ -106,6 +108,7 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .device-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; font: 7px ui-monospace, monospace; letter-spacing: .08em; color: #c6b0d0; padding-bottom: 10px; white-space: nowrap; }
 .led { color: var(--mint); }
 canvas { display: block; background: #0d0915; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; outline: 2px solid #08050d; border-radius: 2px; cursor: crosshair; }
+canvas.downscaled { image-rendering: auto; }
 canvas:focus-visible { outline: 2px solid var(--mint); }
 .device-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: #c4afd2; font: 7px ui-monospace, monospace; letter-spacing: .08em; }
 .device-bottom button { border-radius: 12px; background: #17131e; font: 8px ui-monospace, monospace; padding: 4px 10px; min-height: 24px; border-color: #514056; }
@@ -142,10 +145,10 @@ footer { display: flex; justify-content: space-between; gap: 16px; border-top: 1
   .card { padding: 18px; }
   h2 { font-size: 13px; }
 }
-@media (max-width: 1099px), (max-height: 599px) {
+@media (max-width: 1199px), (max-height: 799px) {
   main { height: auto; min-height: 100dvh; }
   .lab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .device-section { grid-column: 1 / -1; grid-row: 1; grid-template-rows: clamp(280px, 50dvh, 520px) auto auto auto 36px; }
+  .device-section { grid-column: 1 / -1; grid-row: 1; grid-template-rows: clamp(416px, 55dvh, 520px) auto auto auto 36px; }
   .control-rail { overflow: visible; padding: 0; }
   nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .lab-title > span { display: none; }

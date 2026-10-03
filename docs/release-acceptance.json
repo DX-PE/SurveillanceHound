@@ -1,11 +1,14 @@
 {
   "_license": "CC-BY-4.0",
   "release_approved": false,
-  "hardware_validation": "pending",
+  "hardware_validation": "partial: maintainer reports 50 USB cold boots, display/four-corner touch and missing/full/interrupted SD checks tested on Hosyond (2026-10-03); speaker playback and volume also confirmed; remaining gates open",
   "eight_hour_soak": "pending",
   "power_measurements": "pending",
   "transitive_binary_license_audit": "linked archive/member evidence and notices packaged; final compatibility review pending",
   "complete_spec_acceptance": "pending",
   "usb_c3_radio": "passed short passive reception and pause/resume test; see C3_RADIO_TEST.md",
-  "software_verification": "see VERIFICATION.md"
+  "software_verification": "see testing.md and release workflow results",
+  "usb_cold_boots": "50 tested, maintainer report 2026-10-03",
+  "display_four_corner_touch": "tested, maintainer report 2026-10-03",
+  "missing_full_interrupted_sd": "tested, maintainer report 2026-10-03"
 }

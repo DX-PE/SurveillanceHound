@@ -46,6 +46,7 @@ void same_saved(const storage::State &a, const storage::State &b) {
     CHECK(a.settings.brightness == b.settings.brightness);
     CHECK(a.settings.version == b.settings.version && a.settings.vibration == b.settings.vibration);
     CHECK(a.settings.portrait == b.settings.portrait);
+    CHECK(a.settings.sound == b.settings.sound && a.settings.volume == b.settings.volume);
     CHECK(a.pet.xp == b.pet.xp && a.pet.fullness == b.pet.fullness && a.pet.mood == b.pet.mood);
     CHECK(a.pet.meals == b.pet.meals && a.pet.decay_ms == 0);
     CHECK(a.companion.equipped == b.companion.equipped);
@@ -137,6 +138,8 @@ int main() {
     auto changed = original;
     changed.settings.brightness = 80;
     changed.settings.vibration = 2;
+    changed.settings.sound = true;
+    changed.settings.volume = 3;
     changed.settings.portrait = true;
     changed.settings.name = {'S', 'C', 'O', 'U', 'T', 0};
     changed.pet.fullness = 15;
@@ -270,7 +273,7 @@ int main() {
     std::memcpy(&legacy_gen, flash.at("system").at("generation").data(), 4);
     auto expected = original;
     CompanionV1 old{};
-    old.scents = original.companion.scents;
+    std::copy_n(original.companion.scents.begin(), old.scents.size(), old.scents.begin());
     old.scents[0].observations = 33;
     old.equipped = original.companion.equipped;
     old.unlocked = original.companion.unlocked;
@@ -314,7 +317,7 @@ int main() {
             storage::State recovered;
             CHECK(storage::load(recovered));
             same_saved(recovered, expected);
-            CHECK(recovered.companion.version == 2 && recovered.companion.ignored_count() == 16);
+            CHECK(recovered.companion.version == 3 && recovered.companion.ignored_count() == 16);
             CHECK(recovered.companion.scents[0].observations == 33);
             for (unsigned i = 16; i < ignore_capacity; ++i)
                 CHECK(recovered.companion.ignore(1000 + i, Category::AIRTAG));
@@ -354,7 +357,7 @@ int main() {
         CHECK(storage::load(recovered));
         CHECK(recovered.meal_key == record.meal_key && recovered.pet.xp == record.pet.xp);
         CHECK(recovered.settings.name == record.settings.name);
-        CHECK(recovered.companion.version == 2 && !recovered.companion.ignored_count());
+        CHECK(recovered.companion.version == 3 && !recovered.companion.ignored_count());
         restart();
         storage::State reloaded;
         CHECK(storage::load(reloaded));
@@ -369,6 +372,7 @@ int main() {
     storage::StateV2 old_state2;
     old_state2.meal_key.fill(0x72);
     old_state2.pet.xp = 350;
+    old_state2.settings.volume = 0xff;
     old_state2.settings.vibration = 0xff; // Historical padding must never enable an output.
     old_state2.settings.name = {'R', 'O', 'V', 'E', 'R', 0};
     legacy_round_trip(old_state2, "state_v2");
@@ -406,6 +410,176 @@ int main() {
         storage::State again;
         CHECK(storage::load(again));
         same_saved(again, expected);
+    }
+    // Every volume persists, including Off, across a production save/load cycle.
+    for (unsigned level : {0U, 1U, 2U, 3U}) {
+        flash = baseline;
+        restart();
+        auto selected = original;
+        selected.settings.sound = level != 0;
+        selected.settings.volume = level ? level : 1;
+        CHECK(storage::detail::persist(selected));
+        restart();
+        storage::State loaded;
+        CHECK(storage::load(loaded));
+        same_saved(loaded, selected);
+        CHECK(loaded.settings.sound_level() == level);
+    }
+    for (uint8_t bad : {0, 4, 255}) {
+        auto invalid = original;
+        invalid.settings.volume = bad;
+        CHECK(!storage::valid_current(invalid) && !storage::detail::persist(invalid));
+    }
+    // V2/V3/V4 had arbitrary padding at offset 35. Never let it choose a volume.
+    for (uint32_t version : {2U, 3U, 4U})
+        for (bool enabled : {false, true}) {
+            flash = baseline;
+            restart();
+            uint32_t gen{};
+            std::memcpy(&gen, flash.at("system").at("generation").data(), 4);
+            auto &blob = flash.at("hound_settings").at(gen % 2 ? "slot1" : "slot0");
+            std::memcpy(blob.data() + 12, &version, 4);
+            blob[12 + offsetof(Settings, volume)] = 0xff;
+            blob[12 + offsetof(Settings, sound)] = enabled;
+            uint32_t crc = ~0U;
+            for (size_t i = 12; i < blob.size(); ++i) {
+                crc ^= blob[i];
+                for (unsigned bit = 0; bit < 8; ++bit)
+                    crc = (crc >> 1) ^ (0xedb88320U & -(crc & 1U));
+            }
+            crc = ~crc;
+            std::memcpy(blob.data() + 8, &crc, 4);
+            const auto old_flash = flash;
+            for (unsigned boundary = 1; boundary <= 12; ++boundary) {
+                flash = old_flash;
+                restart();
+                cut_after = boundary;
+                storage::State interrupted;
+                try {
+                    storage::load(interrupted);
+                } catch (const PowerCut &) {
+                }
+                restart();
+                storage::State loaded;
+                CHECK(storage::load(loaded));
+                auto expected = original;
+                expected.settings.sound = enabled;
+                same_saved(loaded, expected);
+                CHECK(loaded.settings.version == 5 && loaded.settings.volume == 1);
+            }
+        }
+    // Upgrade the actual 19-category split record layout, including all 64 ignores.
+    // Every commit boundary must leave a readable old or new complete generation.
+    for (bool all_off : {false, true}) {
+        flash = baseline;
+        restart();
+        uint32_t gen{};
+        std::memcpy(&gen, flash.at("system").at("generation").data(), 4);
+        auto install = [&](const char *space, const auto &value) {
+            using T = std::decay_t<decltype(value)>;
+            struct E {
+                uint32_t version{1}, generation{}, crc{};
+                T value{};
+            } e{};
+            e.generation = gen;
+            e.value = value;
+            uint32_t crc = ~0U;
+            for (auto b : std::span(reinterpret_cast<const uint8_t *>(&e.value), sizeof(e.value))) {
+                crc ^= b;
+                for (unsigned bit = 0; bit < 8; ++bit)
+                    crc = (crc >> 1) ^ (0xedb88320U & -(crc & 1U));
+            }
+            e.crc = ~crc;
+            auto bytes = reinterpret_cast<const uint8_t *>(&e);
+            flash[space][gen % 2 ? "slot1" : "slot0"] = Bytes(bytes, bytes + sizeof(e));
+        };
+        struct OldConfig {
+            Settings settings;
+            board::Calibration calibration;
+            BatteryCalibration battery;
+        } config{};
+        config.settings = original.settings;
+        config.settings.version = 3;
+        config.settings.enabled_categories =
+            all_off ? 0
+                    : ((1U << legacy_category_count) - 1U) & ~(1U << unsigned(Category::AIRTAG));
+        config.settings.alert_categories = all_off ? 0
+                                                   : ((1U << legacy_category_count) - 1U) &
+                                                         ~(1U << unsigned(Category::SAMSUNG_TAG));
+        config.calibration = original.calibration;
+        config.battery = original.battery;
+        install("hound_settings", config);
+        struct OldPet {
+            storage::PetV1 pet;
+            std::array<MealStamp, 32> recent;
+            std::array<uint8_t, 32> key;
+        } op{};
+        op.pet.xp = 725;
+        op.pet.meals = 54;
+        op.pet.unique = 61;
+        op.pet.fullness = 42;
+        op.pet.mood = 31;
+        op.pet.category_mask = 0x1234;
+        op.pet.lifetime_meals[18] = 17;
+        op.key = original.meal_key;
+        op.recent = original.recent;
+        install("hound_pet", op);
+        CompanionV2 c{};
+        c.equipped = original.companion.equipped;
+        c.unlocked = original.companion.unlocked;
+        c.scents[18].observations = 53;
+        c.scents[18].best_score = 70;
+        c.scents[18].last_score = 60;
+        for (unsigned i = 0; i < ignore_capacity; ++i)
+            c.ignored[i] = {9000 + i, Category(i % legacy_category_count)};
+        install("hound_companion", c);
+        const auto old_flash = flash;
+        for (bool mode : {false, true})
+            for (unsigned boundary = 1; boundary <= 12; ++boundary) {
+                flash = old_flash;
+                restart();
+                buffered = mode;
+                cut_after = boundary;
+                storage::State interrupted;
+                try {
+                    storage::load(interrupted);
+                } catch (const PowerCut &) {
+                }
+                restart();
+                storage::State loaded;
+                CHECK(storage::load(loaded));
+                CHECK(loaded.settings.version == 5 && loaded.settings.volume == 1 &&
+                      loaded.companion.version == 3);
+                constexpr uint32_t extra = 3U << legacy_category_count;
+                CHECK(loaded.settings.enabled_categories ==
+                      (config.settings.enabled_categories | (all_off ? 0 : extra)));
+                CHECK(loaded.settings.alert_categories ==
+                      (config.settings.alert_categories | (all_off ? 0 : extra)));
+                CHECK(loaded.companion.ignored == c.ignored &&
+                      loaded.companion.equipped == c.equipped);
+                CHECK(loaded.companion.scents[18].observations == 53 &&
+                      loaded.companion.scents[19].observations == 0 &&
+                      loaded.companion.scents[20].observations == 0);
+                CHECK(loaded.pet.xp == 725 && loaded.pet.meals == 54 && loaded.pet.unique == 61 &&
+                      loaded.pet.category_mask == 0x1234);
+                CHECK(loaded.pet.fullness == 42 && loaded.pet.mood == 31 &&
+                      loaded.pet.lifetime_meals[18] == 17 && loaded.pet.lifetime_meals[19] == 0 &&
+                      loaded.pet.lifetime_meals[20] == 0);
+                CHECK(loaded.meal_key == op.key &&
+                      loaded.appearance.theme == original.appearance.theme);
+                loaded.pet.lifetime_meals[20] = 7;
+                loaded.companion.scents[19].observations = 3;
+                CHECK(storage::detail::persist(loaded));
+                restart();
+                storage::State again;
+                CHECK(storage::load(again));
+                CHECK(again.pet.lifetime_meals[20] == 7 &&
+                      again.companion.scents[19].observations == 3);
+            }
+        // The older layouts cannot claim a category that did not exist then.
+        Companion result;
+        c.ignored[0].category = Category::DULT_TAG;
+        CHECK(!migrate_companion(c, result));
     }
     CHECK(handles.empty());
     std::cout << checks << " production persistence and interrupted-save checks passed\n";

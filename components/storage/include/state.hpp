@@ -19,6 +19,39 @@ struct State {
     Companion companion{};
     Appearance appearance{};
 };
+// Frozen 19-category pet record, used in all earlier storage generations.
+struct PetV1 {
+    uint32_t xp{}, meals{}, unique{}, category_mask{};
+    std::array<uint32_t, legacy_category_count> lifetime_meals{};
+    uint8_t fullness{70}, mood{70};
+    uint64_t decay_ms{};
+};
+static_assert(sizeof(PetV1) == 104);
+inline Pet migrate_pet(const PetV1 &old) {
+    Pet next{};
+    next.xp = old.xp;
+    next.meals = old.meals;
+    next.unique = old.unique;
+    next.category_mask = old.category_mask;
+    std::copy(old.lifetime_meals.begin(), old.lifetime_meals.end(), next.lifetime_meals.begin());
+    next.fullness = old.fullness;
+    next.mood = old.mood;
+    next.decay_ms = old.decay_ms;
+    return next;
+}
+inline void upgrade_categories(Settings &s) {
+    constexpr uint32_t added = ((1U << category_count) - 1U) ^ ((1U << legacy_category_count) - 1U);
+    // Preserve an explicit all-off setting as well as every existing category bit.
+    if (s.enabled_categories)
+        s.enabled_categories |= added;
+    if (s.alert_categories)
+        s.alert_categories |= added;
+    s.version = 4;
+}
+inline void upgrade_audio(Settings &s) {
+    s.volume = 1; // Byte 35 was arbitrary padding before V5; preserve sound on/off.
+    s.version = 5;
+}
 // Frozen v2 layout for pre-completion Hound saves.
 struct StateV2 {
     uint32_t version{2};
@@ -27,7 +60,7 @@ struct StateV2 {
         value.version = 2;
         return value;
     }();
-    Pet pet{};
+    PetV1 pet{};
     board::Calibration calibration{};
     std::array<MealStamp, 32> recent{};
     std::array<uint8_t, 32> meal_key{};
@@ -45,7 +78,7 @@ struct SettingsV1 {
 struct StateV1 {
     uint32_t version{1};
     SettingsV1 settings{};
-    Pet pet{};
+    PetV1 pet{};
     board::Calibration calibration{};
     std::array<MealStamp, 32> recent{};
     std::array<uint8_t, 32> meal_key{};
@@ -67,7 +100,7 @@ template <class S> inline bool valid_state(const S &s, uint32_t version) {
     if (s.version != version ||
         v.version != (version == 1   ? 1U
                       : version == 2 ? 2U
-                                     : 3U) ||
+                                     : 5U) ||
         v.character >= 6 || v.region >= 2 || v.brightness > 100 || v.brightness < 1 ||
         v.name.back() != 0 || s.pet.fullness > 100 || s.pet.mood > 100)
         return false;
@@ -86,7 +119,8 @@ inline bool valid_current(const State &s) {
     for (const bool *p : {&s.settings.portrait, &s.settings.rotation_locked, &s.battery.enabled})
         if (*reinterpret_cast<const uint8_t *>(p) > 1)
             return false;
-    if (s.settings.alert_categories >> category_count || s.settings.vibration > 2)
+    if (s.settings.alert_categories >> category_count || s.settings.vibration > 2 ||
+        s.settings.volume < 1 || s.settings.volume > 3)
         return false;
     if (s.battery.enabled && !valid_battery(s.battery))
         return false;
@@ -104,9 +138,10 @@ inline bool migrate(const StateV2 &old, State &out) {
         return false;
     State next{};
     next.settings = old.settings;
-    next.settings.version = 3;
+    upgrade_categories(next.settings);
+    upgrade_audio(next.settings);
     next.settings.vibration = 0; // Never interpret historical padding as an enabled motor.
-    next.pet = old.pet;
+    next.pet = migrate_pet(old.pet);
     next.calibration = old.calibration;
     next.recent = old.recent;
     next.meal_key = old.meal_key;
@@ -120,6 +155,8 @@ inline bool migrate(const StateV1 &old, State &result) {
         return false;
     State next{};
     next.settings.enabled_categories = old.settings.enabled_categories;
+    upgrade_categories(next.settings);
+    upgrade_audio(next.settings);
     next.settings.threshold = old.settings.threshold;
     next.settings.region = old.settings.region;
     next.settings.brightness = old.settings.brightness;
@@ -134,7 +171,7 @@ inline bool migrate(const StateV1 &old, State &result) {
     if (old.settings.ibeacon_alerts)
         next.settings.alert_categories |= 1U << unsigned(Category::IBEACON);
     next.settings.name = old.settings.name;
-    next.pet = old.pet;
+    next.pet = migrate_pet(old.pet);
     next.calibration = old.calibration;
     next.recent = old.recent;
     next.meal_key = old.meal_key;

@@ -256,7 +256,7 @@ class Canvas {
             part(0, 11, 40, 5, bg);
             part(6, 22, 8, 6, ink);
             part(22, 24, 12, 3, pink);
-        } else if (category == Category::RAVEN) {
+        } else if (category == Category::RAVEN || category == Category::WEARABLE) {
             part(12, 1, 16, 23, pink);
             part(16, 4, 8, 15, bg);
             part(6, 16, 4, 12, ink);
@@ -268,7 +268,7 @@ class Canvas {
             part(3, 8, 34, 20, ink);
             part(12, 10, 16, 16, muted);
             part(16, 14, 8, 8, bg);
-        } else if (category == Category::TILE) {
+        } else if (category == Category::TILE || category == Category::DULT_TAG) {
             part(3, 3, 34, 32, mint);
             part(7, 7, 6, 6, bg);
             part(19, 12, 4, 16, bg);
@@ -685,11 +685,11 @@ void View::event(const Detection &d) {
             tag_watch.drop(*e, false);
     }
     auto &book = d.demo ? preview_companion : companion;
-    bool first = !book.scents[size_t(d.category)].observations;
+    bool first = d.score >= 20 && !book.scents[size_t(d.category)].observations;
     book.observe(d);
     if (d.demo && d.meal)
         preview_xp = std::min<uint64_t>(UINT32_MAX, uint64_t(preview_xp) + 25);
-    auto unlocked = book.unlock(d.demo ? preview_xp : pet.xp);
+    auto unlocked = d.score >= 20 ? book.unlock(d.demo ? preview_xp : pet.xp) : 0;
     if (unlocked) {
         unlocked_outfit = std::countr_zero(unsigned(unlocked));
         unlock_until = now + 12000;
@@ -1245,7 +1245,8 @@ void View::tap(int x, int y) {
                 detail_detection = recent[selected];
                 detail_drone = {};
                 if (const auto *track =
-                        drones.find(detail_detection.address, detail_detection.address_type, now))
+                        drones.find(detail_detection.address, detail_detection.address_type, now,
+                                    detail_detection.radio))
                     detail_drone = *track;
                 detail_valid = true;
                 detail_page = 0;
@@ -1287,12 +1288,32 @@ void View::tap(int x, int y) {
             requests |= DiagnosticCopy;
     } else if (screen == Screen::Feedback) {
         if (l.row(0).has(x, y)) {
-            settings.sound = !settings.sound;
+            if (!settings.sound) {
+                settings.sound = true;
+                settings.volume = 1;
+            } else if (settings.volume < 3)
+                ++settings.volume;
+            else {
+                settings.sound = false;
+                settings.volume = 1;
+            }
             requests |= Save;
         } else if (l.row(1).has(x, y)) {
             settings.vibration = (settings.vibration + 1) % 3;
             requests |= Save;
         } else if (l.row(2).has(x, y)) {
+            const char *message = "ENABLE SOUND FIRST";
+            if (settings.sound) {
+                if (now < sound_test_after)
+                    message = "WAIT 5 SECONDS BETWEEN TESTS";
+                else {
+                    requests |= TestSound;
+                    sound_test_after = now + 5000;
+                    message = "REQUESTING SPEAKER TEST";
+                }
+            }
+            std::snprintf(notice.data(), notice.size(), "%s", message);
+        } else if (l.row(3).has(x, y)) {
             const char *message = !settings.vibration ? "ENABLE VIBRATION FIRST"
                                   : !demo && haptic_driver != HapticDriverState::Ready
                                       ? vibration_status()
@@ -2451,16 +2472,19 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         button(c, l.confirm(true), "DELETE LOGS");
         break;
     case Screen::Feedback:
-        button(c, l.row(0), settings.sound ? "SOUND: ON" : "SOUND: OFF");
+        button(c, l.row(0),
+               !settings.sound        ? "VOLUME: OFF"
+               : settings.volume == 1 ? "VOLUME: LOW"
+               : settings.volume == 2 ? "VOLUME: MEDIUM"
+                                      : "VOLUME: HIGH");
         button(c, l.row(1),
                !settings.vibration       ? "VIBRATION: OFF"
                : settings.vibration == 1 ? "VIBE: ALERTS AND WATCH"
                                          : "VIBE: WATCH ONLY");
-        button(c, l.row(2), "TEST VIBRATION", vibration_on());
-        c.text(16, l.row(3).y + 8, vibration_on() ? "CLICK WINDOW: ON" : "CLICK WINDOW: OFF",
-               vibration_on() ? mint : muted, 1);
-        c.text(16, l.row(3).y + 22, vibration_status(), muted, 1);
-        c.wrap(16, l.row(4).y + 4, notice.data(), l.portrait ? 44 : 70, amber, 1);
+        button(c, l.row(2), "TEST SOUND");
+        button(c, l.row(3), "TEST VIBRATION", vibration_on());
+        c.text(16, l.row(4).y + 2, vibration_status(), muted, 1);
+        c.wrap(16, l.row(4).y + 14, notice.data(), l.portrait ? 44 : 70, amber, 1);
         button(c, l.more(), "BACK TO ALERT SETTINGS");
         break;
     case Screen::SelfTest:
@@ -2558,6 +2582,28 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                        l.portrait ? 46 : 72, muted, 1);
                 c.text(16, 193, "CHANGED IDS CAN ALERT AGAIN", amber, 1);
                 c.text(16, 211, "IGNORED SIGNALS STILL COUNT AND LOG", muted, 1);
+                button(c, l.confirm(false), "BACK TO LOG");
+                button(c, l.confirm(true), "SNOOZE / IGNORE");
+                break;
+            }
+            if (detail_page &&
+                (d.category == Category::DULT_TAG || d.category == Category::GOOGLE_TAG)) {
+                c.text(16, 80, "TRACKER / ADVERTISED STATE", mint, 1);
+                const char *state = d.tracker_state == TrackerState::NearOwner   ? "NEAR OWNER"
+                                    : d.tracker_state == TrackerState::Separated ? "SEPARATED"
+                                    : d.tracker_state == TrackerState::Normal
+                                        ? "NORMAL FIND HUB MODE"
+                                        : "UNAVAILABLE";
+                c.text(16, 108, state, ink, 1);
+                c.wrap(16, 132,
+                       "Broadcast claim only. Does not prove ownership, movement or unwanted "
+                       "tracking.",
+                       l.portrait ? 46 : 72, muted, 1);
+                c.text(16, 180, "IDENTITY: RADIO ADDRESS AND TYPE", ink, 1);
+                c.text(16, 204,
+                       tracker_near_owner(d) ? "NEAR-OWNER REPORT: ALERTS QUIET"
+                                             : "NORMAL MODE DOES NOT PROVE OWNER NEARBY",
+                       amber, 1);
                 button(c, l.confirm(false), "BACK TO LOG");
                 button(c, l.confirm(true), "SNOOZE / IGNORE");
                 break;

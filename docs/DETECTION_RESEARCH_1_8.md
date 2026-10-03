@@ -241,7 +241,7 @@ Before enabling a new hardware rule, test on the Hosyond with SD logging: record
 5. Capture HC-08 and HMSoft in genuinely passive mode with no nearby active scanner, then with a separate scanner to distinguish scan-response-only names. Include benign UART devices and connected/sleeping states.
 6. Identify exact low-cost camera models and neutral fleet/retail examples. Avoid enabling the broad rejected patterns while waiting for evidence.
 
-The research did not change the enabled 67-rule pack. The items 1–2 application was subsequently installed on the Hosyond on 2026-09-24 after SD eject confirmation; see the [hardware receipt](HARDWARE.md#coverage-help-and-inference-guards-installed-2026-09-24). Controlled RF acceptance remains separate from the successful boot smoke check.
+The research did not change the enabled 67-rule pack. The items 1–2 application was subsequently installed on the Hosyond on 2026-09-24 after SD eject confirmation; see the [hardware validation](HARDWARE.md#acceptance-measurements). Controlled RF acceptance remains separate from the successful boot smoke check.
 
 ## Sources and access notes
 

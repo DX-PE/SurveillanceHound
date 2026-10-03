@@ -10,7 +10,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CATEGORIES = "FLOCK AXON GLASSES SKIMMER RAVEN AIRTAG TILE SAMSUNG_TAG GOOGLE_TAG DRONE ALPR CAMERA RING IBEACON FLIPPER PWNAGOTCHI PINEAPPLE DEAUTH EVIL_TWIN".split()
+CATEGORIES = "FLOCK AXON GLASSES SKIMMER RAVEN AIRTAG TILE SAMSUNG_TAG GOOGLE_TAG DRONE ALPR CAMERA RING IBEACON FLIPPER PWNAGOTCHI PINEAPPLE DEAUTH EVIL_TWIN WEARABLE DULT_TAG".split()
 KINDS = dict(
     wifi_oui="Oui",
     wifi_ssid_exact="SsidExact",
@@ -32,6 +32,12 @@ PROTOCOLS = {
     "remote_id",
     "apple_find_my",
     "pwnagotchi",
+    "dult",
+    "omi_wearable",
+    "target_beacon",
+    "wifi_remote_id",
+    "eddystone",
+    "nest_camera",
 }
 REQUIRED = {
     "id",
@@ -196,7 +202,7 @@ def validate(root=ROOT):
             ):
                 raise ValueError(f"Provenance mismatch: {r['id']}")
     if {r["category"] for r in rules} != set(CATEGORIES):
-        raise ValueError("All 19 categories require an entry")
+        raise ValueError("All categories require an entry")
     return sorted(rules, key=lambda r: r["id"])
 
 

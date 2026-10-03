@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+#include "sniffer/audio.hpp"
 #include "ui.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +13,9 @@ using namespace sniffer;
         }                                                                                          \
     } while (false)
 int main() {
+    CHECK(audio::amplitude(0) == 0 && audio::amplitude(4) == 0 && audio::amplitude(255) == 0);
+    CHECK(audio::amplitude(1) == 16 && audio::amplitude(2) > audio::amplitude(1) &&
+          audio::amplitude(3) > audio::amplitude(2) && audio::amplitude(3) < 128);
     using P = Haptics::Pattern;
     Haptics h;
     CHECK(!h.on(0));
@@ -127,8 +131,37 @@ int main() {
             v.tap(30, top + stride + 10);
             CHECK(settings.vibration == mode % 3 && (v.requests & ui::Save));
         }
-        std::vector<uint16_t> pixels(v.width() * 8 + 2, 0x1234);
-        for (int y = 0; y < v.height(); y += 8)
+        settings.sound = false;
+        for (unsigned level : {1U, 2U, 3U, 0U, 1U}) {
+            v.requests = 0;
+            v.tap(30, top + 10);
+            CHECK(settings.sound_level() == level && (v.requests & ui::Save));
+            CHECK(!(v.requests & ui::TestSound)); // Changing volume does not beep.
+        }
+        // Manual speaker tests do not require an eligible RF detection. They
+        // remain explicitly opt-in and cannot flood the storage/audio queue.
+        v.requests = 0;
+        settings.sound = false;
+        v.tap(30, top + 2 * stride + 10);
+        CHECK(!(v.requests & ui::TestSound));
+        CHECK(std::string_view(v.notice.data()) == "ENABLE SOUND FIRST");
+        settings.sound = true;
+        v.now += 6000;
+        v.snooze_until = v.now + 60000;
+        v.paused = true;
+        v.tap(30, top + 2 * stride + 10);
+        CHECK(v.requests == ui::TestSound);
+        v.requests = 0;
+        v.tap(30, top + 2 * stride + 10);
+        CHECK(!v.requests);
+        v.now += 5000;
+        v.tap(30, top + 2 * stride + 10);
+        CHECK(v.requests == ui::TestSound);
+        v.requests = 0;
+        v.tap(30, top + 3 * stride + 10);
+        CHECK(!v.requests && std::string_view(v.notice.data()) == "ENABLE VIBRATION FIRST");
+        std::vector<uint16_t> pixels(v.width() * v.tile_rows() + 2, 0x1234);
+        for (int y = 0; y < v.height(); y += v.tile_rows())
             v.render(y, {pixels.data() + 1, pixels.size() - 2});
         CHECK(pixels.front() == 0x1234 && pixels.back() == 0x1234);
     }

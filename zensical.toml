@@ -17,6 +17,7 @@ nav = [
   { "Start" = [
     { "Welcome" = "index.md" },
     { "Getting started" = "getting-started.md" },
+    { "Hardware and speaker" = "HARDWARE.md" },
     { "Install firmware" = "flash.md" },
     { "Try the Hound" = "lab.md" },
     { "Local emulator" = "simulator.md" },
@@ -38,7 +39,9 @@ nav = [
   { "Detection" = [
     { "Coverage and limits" = "DETECTIONS.md" },
     { "Samsung identity" = "SAMSUNG_TAGS.md" },
+    { "Additional passive signatures" = "signature-expansion.md" },
     { "Expansion research, items 1–8" = "DETECTION_RESEARCH_1_8.md" },
+    { "Retail beacon research" = "RETAIL_BEACON_RESEARCH.md" },
     { "Historical signature review" = "SIGNATURE_RESEARCH.md" },
   ] },
   { "Development" = [
@@ -54,16 +57,13 @@ nav = [
   ] },
   { "Project" = [
     { "Current status" = "STATUS.md" },
+    { "Release notes" = "releases.md" },
     { "Roadmap" = "ROADMAP.md" },
     { "Release gates" = "RELEASE.md" },
     { "Licenses and dependencies" = "licenses.md" },
     { "Original assets" = "assets.md" },
   ] },
-  { "Engineering records" = [
-    { "Hardware measurements" = "HARDWARE.md" },
-    { "Implementation verification" = "VERIFICATION.md" },
-    { "Status snapshot: September 23" = "history/status-2026-09-23.md" },
-  ] },
+
 ]
 
 [project.theme]

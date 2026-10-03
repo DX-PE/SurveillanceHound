@@ -25,7 +25,8 @@ struct Record {
 };
 struct Message {
     Op op{};
-    uint8_t value{}; // Snapshot slot for Save/Sleep; effect number for Sound.
+    uint8_t value{};  // Snapshot slot for Save/Sleep; effect number for Sound.
+    uint8_t volume{}; // Sound only: snapshot the requested 1/2/3 level.
     std::variant<std::monostate, Record, std::array<char, 256>> payload{};
 };
 // FreeRTOS copies queue entries as bytes. Never add ownership-bearing payloads here.

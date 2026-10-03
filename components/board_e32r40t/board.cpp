@@ -7,11 +7,13 @@
 #include "driver/spi_master.h"
 #include "drv2605.hpp"
 #include "esp_adc/adc_oneshot.h"
+#include "esp_log.h"
 #include "esp_sleep.h"
 #include "esp_vfs_fat.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdmmc_cmd.h"
+#include "sniffer/audio.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -156,8 +158,15 @@ bool init() {
     }
     dac_oneshot_config_t d{};
     d.chan_id = DAC_CHAN_1; // ESP32 channel 1 = GPIO26.
-    if (dac_oneshot_new_channel(&d, &dac) == ESP_OK)
-        dac_oneshot_output_voltage(dac, 128);
+    auto audio_error = dac_oneshot_new_channel(&d, &dac);
+    if (audio_error == ESP_OK)
+        audio_error = dac_oneshot_output_voltage(dac, 128);
+    if (audio_error != ESP_OK) {
+        ESP_LOGE("audio", "Speaker DAC initialization failed: %s", esp_err_to_name(audio_error));
+        if (dac)
+            dac_oneshot_del_channel(dac);
+        dac = nullptr;
+    }
     return true;
 }
 void inversion(bool enabled) {
@@ -246,25 +255,40 @@ int battery_raw() {
         adc_oneshot_read(adc, ADC_CHANNEL_6, &raw);
     return raw;
 }
-void sound(unsigned effect, bool enabled) {
-    if (!enabled || !dac) {
+bool sound_ready() {
+    return dac != nullptr;
+}
+void sound(unsigned effect, unsigned volume) {
+    const int peak = sniffer::audio::amplitude(volume);
+    if (!peak || !dac) {
         gpio_set_level(gpio_num_t(amp_enable), 1);
         return;
     }
+    // FM8002E specifies 100 ms typical wake-up. The former 100 ms alert
+    // finished while the amplifier was waking. Leave margin before playback.
     gpio_set_level(gpio_num_t(amp_enable), 0);
-    // Original short, quiet step envelope. Called only by the low-priority storage task.
-    const unsigned length[] = {50, 80, 120, 150};
-    effect = std::min(effect, 3U);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    // Yield between DAC steps on the storage task; no audio buffer, busy loop,
+    // extra task or DMA allocation. At the pinned 1 kHz tick these are roughly
+    // 250/500 Hz tones, rather than the former 50-125 Hz small-speaker rumble.
+    static_assert(configTICK_RATE_HZ == 1000, "Speaker timing requires a 1 kHz RTOS tick");
+    constexpr unsigned length[] = {180, 280, 240, 360, 500};
+    effect = std::min(effect, 4U);
+    esp_err_t error = ESP_OK;
     for (unsigned i = 0; i < length[effect]; ++i) {
-        unsigned period = effect == 2 ? (i < 60 ? 3 : 2) : effect == 3 ? 5 : 2;
-        int amplitude = (i < 6 || i + 6 >= length[effect]) ? 3 : 8;
-        if (effect == 1 && (i / 20) % 2)
+        const unsigned period = effect == 2 && i < 120 ? 2 : 1;
+        int amplitude = (i < 8 || i + 8 >= length[effect]) ? peak / 4 : peak;
+        if ((effect == 1 && i >= 100 && i < 180) || (effect == 3 && i % 120 >= 80))
             amplitude = 0;
-        dac_oneshot_output_voltage(dac, 128 + ((i / period) % 2 ? amplitude : -amplitude));
-        vTaskDelay(pdMS_TO_TICKS(2));
+        error = dac_oneshot_output_voltage(dac, 128 + ((i / period) % 2 ? amplitude : -amplitude));
+        if (error != ESP_OK)
+            break;
+        vTaskDelay(1);
     }
     dac_oneshot_output_voltage(dac, 128);
     gpio_set_level(gpio_num_t(amp_enable), 1);
+    if (error != ESP_OK)
+        ESP_LOGE("audio", "Speaker playback failed: %s", esp_err_to_name(error));
 }
 bool mount_sd() {
     spi_bus_config_t bus{};
@@ -290,7 +314,7 @@ bool mount_sd() {
     return esp_vfs_fat_sdspi_mount("/sd", &host, &slot, &config, &card) == ESP_OK;
 }
 void sleep() {
-    sound(0, false);
+    sound(0, 0);
     brightness(0);
     led(false, false, false);
     esp_sleep_enable_ext0_wakeup(GPIO_NUM_0, 0);

@@ -7,8 +7,9 @@
 #include <string_view>
 
 namespace sniffer {
-constexpr char firmware_version[] = "0.1.0-dev";
-constexpr size_t category_count = 19;
+constexpr char firmware_version[] = "0.1.0-alpha.2";
+constexpr size_t legacy_category_count = 19;
+constexpr size_t category_count = 21;
 enum class Category : uint8_t {
     FLOCK,
     AXON,
@@ -28,17 +29,20 @@ enum class Category : uint8_t {
     PWNAGOTCHI,
     PINEAPPLE,
     DEAUTH,
-    EVIL_TWIN
+    EVIL_TWIN,
+    WEARABLE,
+    DULT_TAG
 };
 constexpr const char *categories[] = {
-    "FLOCK",       "AXON",       "GLASSES",   "SKIMMER", "RAVEN",    "AIRTAG", "TILE",
-    "SAMSUNG_TAG", "GOOGLE_TAG", "DRONE",     "ALPR",    "CAMERA",   "RING",   "IBEACON",
-    "FLIPPER",     "PWNAGOTCHI", "PINEAPPLE", "DEAUTH",  "EVIL_TWIN"};
+    "FLOCK",       "AXON",       "GLASSES",   "SKIMMER", "RAVEN",     "AIRTAG",   "TILE",
+    "SAMSUNG_TAG", "GOOGLE_TAG", "DRONE",     "ALPR",    "CAMERA",    "RING",     "IBEACON",
+    "FLIPPER",     "PWNAGOTCHI", "PINEAPPLE", "DEAUTH",  "EVIL_TWIN", "WEARABLE", "DULT_TAG"};
 constexpr const char *foods[] = {
-    "plate biscuit", "camera biscuit", "glasses chew",    "card biscuit", "microphone cookie",
-    "round tag",     "square tag",     "diamond tag",     "map pin",      "drone snack",
-    "plate biscuit", "camera biscuit", "doorbell cookie", "beacon berry", "dolphin",
-    "pixel ghost",   "pineapple",      "static snack",    "twin mask"};
+    "plate biscuit",  "camera biscuit", "glasses chew",    "card biscuit", "microphone cookie",
+    "round tag",      "square tag",     "diamond tag",     "map pin",      "drone snack",
+    "plate biscuit",  "camera biscuit", "doorbell cookie", "beacon berry", "dolphin",
+    "pixel ghost",    "pineapple",      "static snack",    "twin mask",    "pendant cookie",
+    "tracker biscuit"};
 enum class Radio : uint8_t { Wifi, Ble };
 enum class Kind : uint8_t {
     Oui,
@@ -56,8 +60,9 @@ enum class Kind : uint8_t {
 };
 constexpr size_t kind_count = static_cast<size_t>(Kind::Count);
 using Address = std::array<uint8_t, 6>;
-// A supported Samsung finding advertisement. The broadcast ID can itself rotate.
-// Connection state is an unauthenticated claim, never proof of ownership.
+// A supported Samsung finding advertisement. The broadcast ID can itself
+// rotate. Connection state is an unauthenticated claim, never proof of
+// ownership.
 enum class SamsungState : uint8_t {
     Unavailable,
     Unknown,
@@ -73,6 +78,8 @@ struct SamsungTag {
         return state != SamsungState::Unavailable;
     }
 };
+// Advertised claims only; Normal does not establish owner proximity.
+enum class TrackerState : uint8_t { Unavailable, Normal, NearOwner, Separated };
 struct Observation {
     uint64_t ms{};
     Address address{};
@@ -87,13 +94,14 @@ struct Observation {
     std::array<uint16_t, 8> uuids{};
     uint8_t uuid_count{}, uuid128_count{};
     std::array<std::array<uint8_t, 16>, 1> uuids128{};
-    bool pwnagotchi{};
+    bool pwnagotchi{}, wifi_remote_id{};
     uint32_t vendor_fingerprint{};
     std::array<uint8_t, 31> manufacturer{}, service{};
     uint8_t manufacturer_len{}, service_len{};
     std::array<uint8_t, 128> vendor{};
     uint8_t vendor_len{};
     SamsungTag samsung{};
+    TrackerState tracker_state{};
 };
 struct Rule {
     const char *id;
@@ -105,8 +113,9 @@ struct Rule {
     const char *label;
     const char *reason;
 };
-// Volatile, field-serialized event data: group aligned members to avoid padding in
-// every cache/history entry. This is not a persisted NVS or on-card binary layout.
+// Volatile, field-serialized event data: group aligned members to avoid padding
+// in every cache/history entry. This is not a persisted NVS or on-card binary
+// layout.
 struct Detection {
     uint64_t first_ms{}, last_ms{}, unix_seconds{};
     int64_t rssi_sum{};
@@ -119,6 +128,7 @@ struct Detection {
     uint8_t address_type{}, channel{}, score{}, rule_count{};
     int8_t rssi_min{}, rssi_max{};
     bool meal{}, demo{};
+    TrackerState tracker_state{};
 };
 static_assert(sizeof(Detection) <= (sizeof(void *) == 4 ? 80 : 96),
               "Keep volatile detection metadata within its RAM budget");
@@ -128,8 +138,12 @@ inline bool samsung_identity(const Detection &d) {
 inline bool samsung_connected(const Detection &d) {
     return samsung_identity(d) && d.samsung.state == SamsungState::Connected;
 }
+inline bool tracker_near_owner(const Detection &d) {
+    return samsung_connected(d) || (d.radio == Radio::Ble && d.category == Category::DULT_TAG &&
+                                    d.tracker_state == TrackerState::NearOwner);
+}
 struct Settings {
-    uint32_t version{3};
+    uint32_t version{5};
     uint32_t enabled_categories{(1U << category_count) - 1U};
     uint8_t threshold{50}, region{0}, brightness{70}, character{0};
     bool sound{}, low_feeding{}, reduced_animation{}, research{}, raw_ssid{}, onboarded{};
@@ -137,15 +151,20 @@ struct Settings {
     std::array<char, 13> name{'S', 'C', 'O', 'U', 'T', 0};
     bool portrait{}, rotation_locked{true};
     // V3 uses one former padding byte; V2 migration must explicitly clear it.
-    uint8_t vibration{}; // 0 off, 1 ordinary alerts + Travel Watch, 2 Travel Watch only.
+    uint8_t vibration{}; // 0 off, 1 ordinary alerts + Travel Watch, 2 Travel
+                         // Watch only.
+    uint8_t volume{1};   // V5 uses byte 35: 1 low, 2 medium, 3 high; sound=false mutes.
+    unsigned sound_level() const {
+        return sound ? volume : 0;
+    }
     uint32_t alert_categories{((1U << category_count) - 1U) & ~(1U << unsigned(Category::IBEACON))};
 };
 static_assert(sizeof(Settings) == 40 && offsetof(Settings, vibration) == 34 &&
-              offsetof(Settings, alert_categories) == 36);
+              offsetof(Settings, volume) == 35 && offsetof(Settings, alert_categories) == 36);
 inline bool should_alert(const Settings &s, const Detection &d) {
     return unsigned(d.category) < category_count &&
            (s.alert_categories & (1U << unsigned(d.category))) && d.score >= s.threshold &&
-           !samsung_connected(d);
+           !tracker_near_owner(d);
 }
 struct Pet {
     static constexpr uint64_t needs_interval_ms = 300000;
@@ -199,6 +218,7 @@ class Engine {
         Detection detection{}; // seen_count == 0 marks an unused entry.
         uint64_t emitted{};
         SamsungState emitted_samsung_state{};
+        TrackerState emitted_tracker_state{};
         std::array<Evidence, evidence_group_count> evidence{};
     };
     struct Burst {
@@ -233,7 +253,12 @@ class Engine {
 };
 bool parse_wifi(std::span<const uint8_t>, Observation &);
 bool parse_ble(std::span<const uint8_t>, Observation &);
-// Input includes the little-endian service UUID. Unsupported formats leave output untouched.
+TrackerState parse_tracker_state(std::span<const uint8_t>);
+// Validate a complete ASTM Wi-Fi beacon message pack; retain one supported
+// message.
+bool parse_wifi_remote_id(std::span<const uint8_t>, std::span<uint8_t, 29>);
+// Input includes the little-endian service UUID. Unsupported formats leave
+// output untouched.
 bool parse_samsung_tag(std::span<const uint8_t>, SamsungTag &);
 bool matches(const Rule &, const Observation &);
 void sanitize(std::span<const uint8_t>, std::span<char>);
@@ -252,13 +277,14 @@ bool parse_remote_id(std::span<const uint8_t>, RemoteId &);
 struct DroneTrack {
     Address address{};
     uint8_t address_type{}, present{};
+    Radio radio{};
     std::array<uint64_t, 3> updated{};
     RemoteId basic{}, location{}, system{};
 };
 class DroneCache {
   public:
     void ingest(const Observation &);
-    const DroneTrack *find(const Address &, uint8_t address_type, uint64_t now);
+    const DroneTrack *find(const Address &, uint8_t address_type, uint64_t now, Radio = Radio::Ble);
 
   private:
     std::array<DroneTrack, 8> tracks_{};

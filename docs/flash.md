@@ -46,7 +46,7 @@ Install Surveillance Hound directly from your browser. Connect the supported boa
 
 <script type="module" src="javascripts/flasher.js?v=2"></script>
 
-[Download release files](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.1){ .md-button }
+[Download release files](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.2){ .md-button }
 [Try the browser lab first](lab.md){ .md-button }
 
 The installer uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/) 10.4.0 with esptool-js 0.7.0, hosted on this site. It verifies the firmware download before erasing and checks the complete image written to your board before reporting success. USB access begins only when you press **Connect and install** and select a port.
@@ -55,11 +55,11 @@ The installer uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/) 10.
 
 Wait for **Installation complete**, then reset or power-cycle the board if needed. Keep the board connected while it writes and verifies the firmware. Complete first-boot touch calibration, region/privacy settings and dog setup. The tested Hosyond uses **Panel inversion: Off**. See [Getting started](getting-started.md) for controls, SD setup and detection limits.
 
-This is the initial **0.1.0-alpha.1 prerelease**. The device About screen reports `0.1.0`; the release package identifies the alpha. Controlled RF accuracy, power/durability testing and formal release acceptance remain open. Read [current status](STATUS.md) before relying on detections.
+This is the **0.1.0-alpha.2 prerelease**. Read the [release notes](releases.md) for new signatures, audio controls and upgrade details. Controlled RF accuracy, power/durability testing and formal release acceptance remain open. Read [current status](STATUS.md) before relying on detections.
 
 ## Updating an existing Hound
 
-The browser installer always performs a full installation. For an existing Hound with the same partition layout, download the **esp32-e32r40t.zip** from the release, verify `SHA256SUMS`, and follow its `INSTALL.md` application-only update at offset `0x10000`. This avoids intentionally overwriting NVS. Keep a backup of important data and safely eject SD first. The standalone **app.bin** is the same application image; it is not a factory image and must not be written at offset zero.
+The browser installer always performs a full installation. For an existing Hound with the same partition layout, download the **esp32-e32r40t.zip** from the release, verify `SHA256SUMS`, and follow its `INSTALL.md` application-only update at offset `0x10000`. This avoids intentionally overwriting NVS. Alpha.2 migrates saved category and volume settings while retaining existing hound progress, ignores and calibration. Older firmware cannot read the upgraded save format; retain a pre-update NVS backup if you need to downgrade. Keep a backup of important data and safely eject SD first. The standalone **app.bin** is the same application image; it is not a factory image and must not be written at offset zero.
 
 For a source build or a different development profile, use [Build firmware](BUILDING.md).
 

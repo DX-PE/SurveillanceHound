@@ -77,9 +77,9 @@ void begin_radio() {
 void diagnostics() {
     char json[256];
     std::snprintf(json, sizeof(json),
-                  "{\"firmware\":\"0.1.0-dev\",\"reset_reason\":%lu,\"heap\":%lu,\"min_heap\":%lu,"
+                  "{\"firmware\":\"%s\",\"reset_reason\":%lu,\"heap\":%lu,\"min_heap\":%lu,"
                   "\"dropped\":%lu,\"battery_adc\":%d}\n",
-                  static_cast<unsigned long>(state.reset_reason),
+                  firmware_version, static_cast<unsigned long>(state.reset_reason),
                   static_cast<unsigned long>(view.heap), static_cast<unsigned long>(view.min_heap),
                   static_cast<unsigned long>(view.dropped), view.battery_adc);
     storage::diagnostics(json);
@@ -95,7 +95,8 @@ void app_task(void *) {
         view.update_display();
         view.tick_pet();
         radio::Raw raw{};
-        // Bounded work per UI frame prevents a radio flood from starving touch/rendering.
+        // Bounded work per UI frame prevents a radio flood from starving
+        // touch/rendering.
         for (int budget = 0; budget < 16 && radio::receive(raw); ++budget) {
             if (view.demo || calibrating || view.paused)
                 continue;
@@ -119,9 +120,10 @@ void app_task(void *) {
                 ++view.wifi_accepted;
             else
                 ++view.ble_accepted;
-            // The radio task can enqueue another packet while this batch is processed.
-            // Refresh the clock per received packet so valid new timestamps are not
-            // rejected as being in the future by Follow Scent or Tag Watch.
+            // The radio task can enqueue another packet while this batch is
+            // processed. Refresh the clock per received packet so valid new
+            // timestamps are not rejected as being in the future by Follow Scent or
+            // Tag Watch.
             view.now = esp_timer_get_time() / 1000;
             view.observe(o);
             view.drones.ingest(o);
@@ -138,7 +140,7 @@ void app_task(void *) {
                 if (category_allowed)
                     d.meal = meals.award(meal_hash(state.meal_key, d), view.now, d.category,
                                          d.score, state.settings.low_feeding);
-                if (d.seen_count == 1)
+                if (d.seen_count == 1 && d.score >= 20)
                     ++state.pet.unique;
                 unsigned old_level = state.pet.level();
                 state.pet.feed(d, state.settings.low_feeding);
@@ -147,7 +149,10 @@ void app_task(void *) {
                     save();
                 storage::append(d, token.data(), state.settings.research, state.settings.region);
                 if (state.settings.sound && view.alert_allowed(d))
-                    storage::sound(state.pet.level() > old_level ? 2 : d.meal ? 1 : 0);
+                    storage::sound(state.pet.level() > old_level ? 2
+                                   : d.meal                      ? 1
+                                                                 : 0,
+                                   state.settings.sound_level());
             }
         }
         board::Point raw_touch{};
@@ -191,7 +196,8 @@ void app_task(void *) {
             }
         }
         if (pressed && was_touch && !view.saver_preview)
-            view.wake_display(); // A held touch is activity, without repeating its action.
+            view.wake_display(); // A held touch is activity, without repeating its
+                                 // action.
         was_touch = pressed;
         bool button = board::button();
         if (button && !was_button) {
@@ -255,6 +261,14 @@ void app_task(void *) {
                 save();
                 view.eject_queued(storage::eject());
             }
+        }
+        if (request & ui::TestSound) {
+            const char *message = !state.settings.sound   ? "ENABLE SOUND FIRST"
+                                  : !board::sound_ready() ? "SPEAKER DRIVER UNAVAILABLE"
+                                  : storage::sound(4, state.settings.sound_level())
+                                      ? "SPEAKER TEST QUEUED"
+                                      : "AUDIO QUEUE BUSY / TRY AGAIN";
+            std::snprintf(view.notice.data(), view.notice.size(), "%s", message);
         }
         if (request & ui::DiagnosticCopy)
             diagnostics();
@@ -370,7 +384,7 @@ void app_task(void *) {
                               "LOW BATTERY - CONNECT POWER");
             if (!view.demo && state.settings.sound && view.battery_millivolts >= 0 &&
                 view.battery_millivolts < 3500 && (!low_sound || view.now - low_sound > 60000)) {
-                storage::sound(3);
+                storage::sound(3, state.settings.sound_level());
                 low_sound = view.now;
             }
             if (!view.demo && critical >= 5 && !sleeping) {
@@ -407,7 +421,8 @@ void app_task(void *) {
                 }
             std::printf(
                 "HOUND health: heap=%lu min=%lu largest=%lu stacks=%lu/%lu/%lu/%lu "
-                "wifi=%lu ble=%lu drops=%lu radio_errors=%lu save_errors=%lu strong=%lu "
+                "wifi=%lu ble=%lu drops=%lu radio_errors=%lu save_errors=%lu "
+                "strong=%lu "
                 "likely=%lu uptime_s=%llu watch=%u watch_tags=%u watch_seconds=%llu "
                 "watch_minutes=%u watch_gap=%lu watch_filter=%lu watch_clock=%lu "
                 "threshold=%u snoozed=%u\n",
@@ -479,7 +494,8 @@ extern "C" void app_main() {
         bootloader_random_disable();
         view.screen = ui::Screen::Diagnostics;
         std::snprintf(view.notice.data(), view.notice.size(), "NVS ERROR - SCAN DISABLED");
-        // A failed state store must not silently reset privacy settings or resume scanning.
+        // A failed state store must not silently reset privacy settings or resume
+        // scanning.
         for (;;) {
             for (int y = 0; y < view.height(); y += view.tile_rows()) {
                 view.render(y, std::span(tile).first(view.width() * view.tile_rows()));
@@ -509,7 +525,8 @@ extern "C" void app_main() {
     if (!storage::start(session))
         std::snprintf(view.notice.data(), view.notice.size(), "STORAGE TASK FAILED / RESTART");
 #ifndef CONFIG_SNIFFER_DEMO
-    // Initial backup after mounting, including an unchanged list retained across reboot.
+    // Initial backup after mounting, including an unchanged list retained across
+    // reboot.
     save();
 #endif
     view.screen = state.settings.onboarded ? ui::Screen::Home : ui::Screen::Welcome;

@@ -91,3 +91,17 @@ Companion V2 replaces 16 padded 16-byte ignores with 64 nine-byte entries (eight
 SD backup serialization uses an explicit fixed 624-byte little-endian format with HMAC-SHA256 and alternating files. The worker keeps only a 32-byte change digest, never a second live ignore table; unchanged successful backups skip card I/O. No new task, heap-owned list, framebuffer or storage snapshot is introduced. The validated read primitive is available for development recovery; no boot-time import or user-facing restore control is provided. See [format and recovery constraints](IGNORE_STORAGE.md).
 
 SD history recovery is a portable incremental reader (`history_recovery.cpp`), shared with the host fault-injection target. It advances by a fixed work budget and retains reader/directory state on the existing storage task stack. Between batches the worker processes NVS and Eject, reusing one of the two snapshot slots for the newest deferred backup; replacing or cancelling it releases the old lease. There is no third saved-state copy or new stack allocation. Radio records during SD CHECK are not queued and are counted as dropped; normal card logging starts after validation. The 64-slot NVS and 624-byte SD backup formats are unchanged.
+
+## Category expansion saves
+
+The October 3 signature update appends WEARABLE and DULT_TAG without renumbering existing categories. Settings V4 and Companion V3 preserve old masks and records through frozen 19-category readers; all-off masks remain off. Pet grows by 8 bytes and Companion by 48 bytes across their existing bounded copies. Older firmware cannot load the upgraded saves. See [signature expansion](signature-expansion.md) for migration, quiet-beacon behavior and remaining hardware acceptance.
+
+## Saved speaker volume
+
+Settings V5 uses the remaining padding byte at offset 35 for Low/Medium/High.
+The record stays 40 bytes; Sound Off retains the existing mute boolean. V1–V4
+loads preserve mute state and explicitly set Low, ignoring historical padding.
+The split-record and whole-state legacy loaders both migrate before validation.
+Invalid current volume values are rejected. Host tests cover all four choices,
+older saves with dirty padding, and interrupted migration writes. Older firmware
+cannot load Settings V5; keep the private pre-update NVS backup for downgrades.

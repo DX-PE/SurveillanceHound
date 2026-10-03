@@ -1,29 +1,31 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Detection coverage and limits
 
-The development pack has **67 enabled rules covering all 19 categories**. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
+The development pack has **82 enabled rules covering all 21 categories**, plus three disabled candidates. See [additional signatures](signature-expansion.md) for the October 3 additions, sources and migration notes. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
 
 | Category | Clues used | Important limit |
 |---|---|---|
 | FLOCK | Documented B4:1E:52 vendor prefix, Flock name/SSID forms, external-battery name and 128-bit service | Name or vendor evidence alone does not identify a camera model; GATT services may not be advertised |
-| AXON | AB2/AB3/AB4/AXON name prefixes and vendor prefix | Names and addresses can be changed |
-| GLASSES | Meta-assigned FD5F service | Meta service clue; not proof of glasses |
+| AXON | AB2/AB3/AB4/AXON Wi-Fi names/vendor prefix; Axon BLE names and FE6B/FE6C/FC81 services | Names and addresses can be changed |
+| GLASSES | Meta FD5F, Frame advertised UUID and Snap FE45 | Meta/Snap are ecosystem clues; no recording-state claim |
 | SKIMMER | HC-03/05/06, RN42, BT04-A module names | Low only; ordinary hobby modules are common |
 | RAVEN | 3100–3500 service family | Low only; generic UUIDs and non-advertised GATT services cause ambiguity/misses |
 | AIRTAG | Exact Apple Find My manufacturer layout, subtype 12 | Find My beacon, accessory unknown; deliberately excludes subtype 07 AirPods traffic |
 | TILE | FEED/FEEC services | Tile service clue, model unknown |
 | SAMSUNG_TAG | FD5A service | Samsung finding-service clue; confirmed receiving in the C3 room test, not isolated proof of one tag |
 | GOOGLE_TAG | FEAA Find Hub frame layout; separate FE2C Fast Pair clue | Find Hub protocol match; Fast Pair alone remains Low and can be headphones |
-| DRONE | Valid legacy Remote ID Basic ID, Location or System messages | Unauthenticated broadcast claims; unsupported transports/messages are ignored |
+| DRONE | Valid legacy BLE messages and Wi-Fi beacon message packs with supported Remote ID contents | Unauthenticated broadcast claims; unsupported transports/messages are ignored |
 | ALPR | Motorola/Genetec vendor prefixes | Low only; vendor hardware is not proof of ALPR |
 | CAMERA | Camera-vendor prefixes | Vendor clue; exact product and intent unknown |
 | RING | Ring vendor prefixes | Vendor clue; exact model unknown |
-| IBEACON | Exact iBeacon manufacturer layout and plausible signed TX power | Generic beacon protocol; alerts/meals off by default |
+| IBEACON | Exact iBeacon layout plus informational Eddystone, Estimote and Kontakt clues | New informational clues never alert or reward; generic iBeacon policy unchanged |
 | FLIPPER | 3081/3082/3083 serial services and assigned company 0E29 | Spoofable service/company evidence |
 | PWNAGOTCHI | Signature transmitter plus bounded IE-222 JSON name/version/pwnd_tot | Compact, uncompressed advertisements only; oversized, compressed and streamed forms unsupported |
 | PINEAPPLE | Pineapple_ SSID prefix | Name clue only; renamed devices missed |
 | DEAUTH | 20 deauth/disassociation frames from one source/channel within 10 seconds | Legitimate maintenance can cause bursts |
 | EVIL_TWIN | Same raw SSID on concurrent open/protected APs; stronger score requires two vendor/PMF/IE/channel-RSSI differences | Mixed deployments can be legitimate; never proof of an attack |
+| WEARABLE | Omi name/service conjunction; Bee and Limitless service UUIDs | Medium clues; no proof of recording; passive visibility varies |
+| DULT_TAG | Structured FCB2 service data, advertised near-owner/separated state | Draft-format clue; claims are unauthenticated and rotating IDs are not joined |
 
 `data/signatures/catalog.yaml` and `data/provenance.yaml` provide every exact value, source URL, score and review limitation. External detector reference facts were consulted with the user's authorization; implementation, fixtures and rule descriptions are project-owned. Primary specifications and original research were used where available. Reference-derived vendor mappings still need independent registry/field corroboration before a final release.
 

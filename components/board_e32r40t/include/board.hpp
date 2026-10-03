@@ -30,7 +30,8 @@ void display_power(bool on);
 bool button();
 void led(bool r, bool g, bool b);
 int battery_raw();
-void sound(unsigned effect, bool enabled);
+bool sound_ready();
+void sound(unsigned effect, unsigned volume);
 // DRV2605L + VG0832022D over the expansion I2C header.
 sniffer::HapticDriverState vibration(bool enabled, bool pulse, uint64_t now);
 bool mount_sd();

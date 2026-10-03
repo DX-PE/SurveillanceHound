@@ -29,7 +29,7 @@ An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps 
 
 - **Understand a scent**
 
-    67 rules across 19 categories, with the evidence and limits explained.
+    82 rules across 21 categories, with the evidence and limits explained.
 
     [Read detection coverage](DETECTIONS.md)
 
@@ -51,8 +51,8 @@ An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps 
 
 Six dogs, local discoveries, earned outfits and a passive receiver for selected 2.4 GHz Wi-Fi management frames and legacy BLE advertisements. The application does not associate, probe, advertise, inject frames or upload observations. [See all features](features.md).
 
-!!! info "Initial alpha release · 0.1.0-alpha.1"
+!!! info "Alpha release · 0.1.0-alpha.2"
 
-    Initial hardware checks and host regression tests are recorded. Controlled RF accuracy, card/power interruption checks and formal release acceptance remain open. See [current status](STATUS.md) and [release gates](RELEASE.md).
+    Adds passive signatures, saved speaker volume and optional vibration alerts. See [release notes](releases.md). Hardware checks and host regression tests are recorded. The maintainer reports cold-boot, display/touch and missing/full/interrupted SD checks tested. Controlled RF accuracy, power measurements and formal release acceptance remain open. See [current status](STATUS.md) and [release gates](RELEASE.md).
 
 A match describes radio evidence, not intent or proof of surveillance. Some equipment emits nothing Hound can recognize; **no matching signals is not an all-clear**.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Surveillance Hound
 
-An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Bluetooth clues and local logs. **[v0.1.0-alpha.1 prerelease](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.1).** A match describes radio evidence, not intent or proof of surveillance.
+An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Bluetooth clues and local logs. **[v0.1.0-alpha.2 prerelease](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.2).** A match describes radio evidence, not intent or proof of surveillance.
 
 ![Surveillance Hound firmware UI](docs/ui-preview.png)
 
@@ -12,10 +12,12 @@ Read the [documentation](https://surveillancehound.dx.pe/) or [try the Hound in 
 - [Install from your browser](https://surveillancehound.dx.pe/flash/)
 - [Try the Hound](https://surveillancehound.dx.pe/lab/), [getting started](https://surveillancehound.dx.pe/getting-started/) and [emulator guide](https://surveillancehound.dx.pe/simulator/)
 - [Controls](https://surveillancehound.dx.pe/controls/), [hound care](https://surveillancehound.dx.pe/hound-care/) and [appearance](https://surveillancehound.dx.pe/appearance/)
+- [Speaker volume and test](https://surveillancehound.dx.pe/HARDWARE/#speaker-test) — saved Off / Low / Medium / High levels
 - [Optional vibration motor](https://surveillancehound.dx.pe/vibration/) — settings, safe driver wiring and motor choices
 - [Alerts and ignores](https://surveillancehound.dx.pe/alerts/), [Travel Watch](https://surveillancehound.dx.pe/tag-watch/) and [Follow Scent](https://surveillancehound.dx.pe/follow-scent/)
 - [Detection coverage](https://surveillancehound.dx.pe/DETECTIONS/), [storage](https://surveillancehound.dx.pe/storage/) and [privacy](https://surveillancehound.dx.pe/PRIVACY/)
 - [Build firmware](https://surveillancehound.dx.pe/BUILDING/), [run tests](https://surveillancehound.dx.pe/testing/) and [contribute](https://surveillancehound.dx.pe/CONTRIBUTING/)
+- [Release notes](https://surveillancehound.dx.pe/releases/)
 - [Development status](https://surveillancehound.dx.pe/STATUS/), [roadmap](https://surveillancehound.dx.pe/ROADMAP/) and [release gates](https://surveillancehound.dx.pe/RELEASE/)
 
 Preview the complete documentation and browser lab locally (Docker supplies the pinned WebAssembly compiler):
@@ -59,13 +61,13 @@ idf.py build
 ./tools/flash.sh /dev/ttyUSB0
 ```
 
-Install the initial release with the [browser flasher](https://surveillancehound.dx.pe/flash/) (full installation resets saved board data), or build from source. Additional board support is coming soon.
+Install the current prerelease with the [browser flasher](https://surveillancehound.dx.pe/flash/) (full installation resets saved board data), or build from source. Additional board support is coming soon.
 
 See [Building](https://surveillancehound.dx.pe/BUILDING/) and [getting started](https://surveillancehound.dx.pe/getting-started/) before flashing. An ESP32-C3 has a separate [radio-only harness](https://surveillancehound.dx.pe/C3_RADIO_TEST/).
 
 ## Status and scope
 
-67 rules cover 19 categories. Hound listens for selected 2.4 GHz Wi-Fi management frames and legacy BLE advertisements; it does not associate, probe, advertise, inject or upload. Quiet scans are not an all-clear, and Travel Watch detects repeated nearby presence without proving movement.
+82 rules cover 21 categories. Hound listens for selected 2.4 GHz Wi-Fi management frames and legacy BLE advertisements; it does not associate, probe, advertise, inject or upload. Quiet scans are not an all-clear, and Travel Watch detects repeated nearby presence without proving movement.
 
 Initial display/SD checks and host regressions are documented. Controlled RF accuracy, durability/power tests, formal soak and release/license acceptance remain open. The [status page](https://surveillancehound.dx.pe/STATUS/) is the current summary; dated records preserve earlier evidence.
 

@@ -5,6 +5,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     sniffer::Observation o{};
     sniffer::SamsungTag samsung{};
     sniffer::parse_samsung_tag({data, size}, samsung);
+    sniffer::parse_tracker_state({data, size});
+    std::array<uint8_t, 29> normalized{};
+    sniffer::parse_wifi_remote_id({data, size}, normalized);
     sniffer::RemoteId rid{};
     sniffer::parse_wifi({data, size}, o);
     sniffer::parse_ble({data, size}, o);

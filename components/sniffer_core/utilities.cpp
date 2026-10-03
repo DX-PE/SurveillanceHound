@@ -70,14 +70,15 @@ void format_utc(uint64_t seconds, std::span<char> out) {
     std::strftime(out.data(), out.size(), "%Y-%m-%dT%H:%M:%SZ", &value);
 }
 void DroneCache::ingest(const Observation &o) {
-    if (o.radio != Radio::Ble)
+    if (o.radio != Radio::Ble && !o.wifi_remote_id)
         return;
     RemoteId r{};
     if (!parse_remote_id(std::span(o.service).first(o.service_len), r))
         return;
     auto *t = &tracks_[0];
     for (auto &x : tracks_) {
-        if (x.present && x.address == o.address && x.address_type == o.address_type) {
+        if (x.present && x.address == o.address && x.address_type == o.address_type &&
+            x.radio == o.radio) {
             t = &x;
             break;
         }
@@ -85,10 +86,11 @@ void DroneCache::ingest(const Observation &o) {
             *std::max_element(t->updated.begin(), t->updated.end()))
             t = &x;
     }
-    if (t->address != o.address || t->address_type != o.address_type ||
+    if (t->address != o.address || t->address_type != o.address_type || t->radio != o.radio ||
         o.ms < *std::max_element(t->updated.begin(), t->updated.end()) ||
         o.ms - *std::max_element(t->updated.begin(), t->updated.end()) > 60000)
         *t = {};
+    t->radio = o.radio;
     t->address = o.address;
     t->address_type = o.address_type;
     unsigned slot = r.type == 0 ? 0 : r.type == 1 ? 1 : 2;
@@ -100,9 +102,9 @@ void DroneCache::ingest(const Observation &o) {
     t->updated[slot] = o.ms;
     t->present |= 1U << slot;
 }
-const DroneTrack *DroneCache::find(const Address &a, uint8_t type, uint64_t now) {
+const DroneTrack *DroneCache::find(const Address &a, uint8_t type, uint64_t now, Radio radio) {
     for (auto &x : tracks_)
-        if (x.present && x.address == a && x.address_type == type) {
+        if (x.present && x.address == a && x.address_type == type && x.radio == radio) {
             for (unsigned i = 0; i < 3; ++i)
                 if ((x.present & (1U << i)) && (now < x.updated[i] || now - x.updated[i] > 60000))
                     x.present &= ~(1U << i);

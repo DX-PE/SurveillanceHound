@@ -55,7 +55,8 @@ enum Request : uint32_t {
     ClearLogs = 1024,
     Sleep = 2048,
     Invert = 4096,
-    BackupIgnores = 8192
+    BackupIgnores = 8192,
+    TestSound = 16384
 };
 enum class DisplayMode : uint8_t { Active, Dim, Saver, Off };
 enum class SnackPhase { None, Turn, Approach, Chew, Happy };
@@ -83,7 +84,7 @@ class View {
     Screen screen{Screen::Welcome};
     Companion companion{}, preview_companion{};
     std::array<uint8_t, 32> identity_key{};
-    uint64_t snooze_until{}, preview_snooze_until{}, unlock_until{};
+    uint64_t snooze_until{}, preview_snooze_until{}, unlock_until{}, sound_test_after{};
     uint32_t preview_xp{};
     uint8_t unlocked_outfit{};
     int book_page{}, scent_index{}, scent_page{}, wardrobe_index{}, ignored_page{}, coverage_page{};

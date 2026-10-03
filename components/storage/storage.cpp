@@ -280,7 +280,7 @@ void task(void *) {
                 break;
             }
             case Op::Sound:
-                board::sound(m.value, true);
+                board::sound(m.value, m.volume);
                 break;
             case Op::Export:
                 export_rows();
@@ -460,11 +460,14 @@ bool sleep(const State &state) {
         return false;
     return send_snapshot(Op::Sleep, state);
 }
-void sound(unsigned effect) {
+bool sound(unsigned effect, unsigned volume) {
+    if (effect > 4 || volume < 1 || volume > 3)
+        return false;
     Message m{};
     m.op = Op::Sound;
     m.value = effect;
-    send(m);
+    m.volume = volume;
+    return send(m);
 }
 bool eject() {
     Message m{};

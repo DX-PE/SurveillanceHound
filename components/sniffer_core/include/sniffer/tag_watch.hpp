@@ -30,7 +30,7 @@ struct TagWatch {
     bool armed{}, demo{}, flash{true};
     static bool tag(Category c) {
         return c == Category::AIRTAG || c == Category::SAMSUNG_TAG || c == Category::TILE ||
-               c == Category::GOOGLE_TAG;
+               c == Category::GOOGLE_TAG || c == Category::DULT_TAG;
     }
     void start(uint64_t now, bool synthetic) {
         entries = {};
@@ -69,7 +69,7 @@ struct TagWatch {
         if (now - d.last_ms > gap)
             return;
         auto *e = find(hash);
-        if (samsung_connected(d)) {
+        if (tracker_near_owner(d)) {
             if (e && d.last_ms >= e->last)
                 drop(*e, false);
             return;

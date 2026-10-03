@@ -5,6 +5,12 @@ let stopped = false;
 const canvas = document.querySelector('#screen');
 const context = canvas.getContext('2d', {alpha: false});
 let pixels = context.createImageData(480, 320);
+// Nearest-neighbor reduction drops strokes from the firmware's five-pixel font.
+// Keep crisp enlarged pixels, but preserve every stroke when fitting a small window.
+const displaySize = new ResizeObserver(([entry]) => {
+  canvas.classList.toggle('downscaled', entry.contentRect.width < canvas.width);
+});
+displaySize.observe(canvas);
 let requests = Promise.resolve();
 let active = true;
 let following = false;

@@ -10,10 +10,10 @@ The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the em
 | Home → Start/Stop sniffing | Pause/resume scanning; show the sleeping hound while stopped |
 | Settings → More: Display → Rotation lock / View | Unlock, choose landscape or portrait, then lock the chosen orientation |
 | Settings → More: Display → Alert types | Toggle pop-ups, sounds and vibration per category while retaining sightings; the confidence threshold still applies |
-| Settings → Alerts → Sound and Vibration | Independent sound/vibration switches and a motor test; [driver wiring is required](vibration.md) |
+| Settings → Alerts → Sound and Vibration | Saved **Volume: Off / Low / Medium / High**, an independent vibration switch, **Test Sound** for the speaker connector, and **Test Vibration** for the motor; [driver wiring is required](vibration.md) |
 | Hold BOOT for one second | Turn sound and vibration off |
 | Detectors | Enable or disable observation processing for each category |
-| Home → BOOK | Browse all 19 field-guide cards, statistics and recent evidence |
+| Home → BOOK | Browse all 21 field-guide cards, statistics and recent evidence |
 | Scent Book → COVERAGE | Five help pages on supported signals, silent devices and detection limits; Back returns to the same book page |
 | Home → hound name / Settings → Dog wardrobe | Preview accessories, see requirements and equip unlocked gear |
 | Alert or Log → details → Snooze / Ignore | Quiet all alerts for 5/15/60 minutes or ignore the selected device/category |

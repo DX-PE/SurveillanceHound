@@ -40,7 +40,7 @@ constexpr ScentGuide scent_guide[] = {
      "Shared ESP32/Liteon hardware is not proof of a Flock camera. Read the matched rule."},
     {"Axon ecosystem clues include body-camera names, vendor addresses and field accessories.",
      "A vendor or accessory clue does not identify the wearer or show that video is recording."},
-    {"A Meta FD5F Bluetooth service clue, grouped here as a possible smart-glasses scent.",
+    {"Selected Meta, Frame and Spectacles Bluetooth service clues.",
      "Meta radio hardware can include other products. Reception does not prove recording."},
     {"Bluetooth serial-module names and services sometimes found in card skimmers.",
      "These are common hobby and industrial modules too. This is a weak clue, not a skimmer "
@@ -67,7 +67,7 @@ constexpr ScentGuide scent_guide[] = {
      "Shared chips and IoT products create false positives. A match does not establish recording."},
     {"Doorbell and camera ecosystem clues associated with Ring.",
      "Vendor clues can cover other products. No account, owner or camera feed is accessed."},
-    {"An Apple iBeacon-format Bluetooth advertisement.",
+    {"Proximity beacons: iBeacon plus informational Estimote and Kontakt service clues.",
      "iBeacon is widely used for benign proximity services. Alerts are off by default."},
     {"Flipper-associated Bluetooth serial services or company-identifier clues.",
      "Names and services can be imitated. Possession of a Flipper does not indicate malicious "
@@ -79,6 +79,10 @@ constexpr ScentGuide scent_guide[] = {
     {"A burst of Wi-Fi deauthentication management frames within the detector window.",
      "Network faults and legitimate disconnects can cause bursts. This is a behavior clue."},
     {"Repeated same-name Wi-Fi observations with corroborating security differences.",
-     "Legitimate deployments can differ too. This is a possible lookalike network, not proof."}};
+     "Legitimate deployments can differ too. This is a possible lookalike network, not proof."},
+    {"Selected wearable-recorder Bluetooth services, including Omi, Bee and Limitless.",
+     "Services and names can be copied. A match does not prove that audio is being recorded."},
+    {"DULT location-enabled Bluetooth payloads and their advertised near-owner/separated state.",
+     "Draft format; state is unauthenticated. Rotating addresses may still appear as new tags."}};
 static_assert(std::size(scent_guide) == category_count);
 } // namespace sniffer::ui

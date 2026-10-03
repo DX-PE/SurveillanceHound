@@ -143,6 +143,8 @@ struct Simulator {
             view.export_status = ui::ExportStatus::Demo;
         if (requests & ui::Eject)
             view.eject_status = ui::EjectStatus::Demo;
+        if (requests & ui::TestSound)
+            std::snprintf(view.notice.data(), view.notice.size(), "USE BOARD FOR SPEAKER TEST");
         if (requests & ui::DiagnosticCopy)
             std::snprintf(view.notice.data(), view.notice.size(), "SIMULATOR: NO SD WRITES");
         if (requests & ui::Calibrate)
@@ -172,6 +174,7 @@ struct Simulator {
               << ",\"tag_watch_red\":" << (view.watch_red() ? "true" : "false")
               << ",\"vibration_on\":" << (view.vibration_on() ? "true" : "false")
               << ",\"vibration_mode\":" << unsigned(settings.vibration)
+              << ",\"sound_volume\":" << settings.sound_level()
               << ",\"display_mode\":" << unsigned(view.display_mode)
               << ",\"brightness\":" << view.display_brightness()
               << ",\"outfit\":" << unsigned(view.collection().equipped)

@@ -61,7 +61,7 @@ inline bool valid_ignores(const IgnoreList &list) {
 // Frozen raw NVS layout. Migration never changes an existing keyed identity.
 struct CompanionV1 {
     uint32_t version{1};
-    std::array<ScentEntry, category_count> scents{};
+    std::array<ScentEntry, legacy_category_count> scents{};
     struct Entry {
         uint64_t hash{};
         Category category{};
@@ -70,8 +70,15 @@ struct CompanionV1 {
     uint8_t equipped{}, unlocked{1};
 };
 static_assert(sizeof(CompanionV1) == 728);
-struct Companion {
+struct CompanionV2 {
     uint32_t version{2};
+    std::array<ScentEntry, legacy_category_count> scents{};
+    IgnoreList ignored{};
+    uint8_t equipped{}, unlocked{1};
+};
+static_assert(sizeof(CompanionV2) == 1048);
+struct Companion {
+    uint32_t version{3};
     std::array<ScentEntry, category_count> scents{};
     IgnoreList ignored{};
     uint8_t equipped{}, unlocked{1};
@@ -82,7 +89,7 @@ struct Companion {
         return n;
     }
     void observe(const Detection &d) {
-        if (size_t(d.category) >= scents.size())
+        if (size_t(d.category) >= scents.size() || d.score < 20)
             return;
         auto &s = scents[size_t(d.category)];
         if (!s.observations)
@@ -130,7 +137,7 @@ struct Companion {
     }
 };
 inline bool valid_companion(const Companion &c) {
-    if (c.version != 2 || c.equipped >= outfit_count || !(c.unlocked & 1) ||
+    if (c.version != 3 || c.equipped >= outfit_count || !(c.unlocked & 1) ||
         (c.unlocked >> outfit_count) || !(c.unlocked & (1U << c.equipped)))
         return false;
     for (const auto &s : c.scents)
@@ -142,8 +149,11 @@ inline bool valid_companion(const Companion &c) {
 inline bool migrate_companion(const CompanionV1 &old, Companion &out) {
     if (old.version != 1)
         return false;
+    for (const auto &e : old.ignored)
+        if (size_t(e.category) >= legacy_category_count)
+            return false;
     Companion next{};
-    next.scents = old.scents;
+    std::copy(old.scents.begin(), old.scents.end(), next.scents.begin());
     next.equipped = old.equipped;
     next.unlocked = old.unlocked;
     for (size_t i = 0; i < old.ignored.size(); ++i)
@@ -153,6 +163,22 @@ inline bool migrate_companion(const CompanionV1 &old, Companion &out) {
     out = next;
     return true;
 }
-static_assert(sizeof(Companion) == 1048);
+inline bool migrate_companion(const CompanionV2 &old, Companion &out) {
+    if (old.version != 2)
+        return false;
+    for (const auto &e : old.ignored)
+        if (size_t(e.category) >= legacy_category_count)
+            return false;
+    Companion next{};
+    std::copy(old.scents.begin(), old.scents.end(), next.scents.begin());
+    next.ignored = old.ignored;
+    next.equipped = old.equipped;
+    next.unlocked = old.unlocked;
+    if (!valid_companion(next))
+        return false;
+    out = next;
+    return true;
+}
+static_assert(sizeof(Companion) == 1096);
 
 } // namespace sniffer

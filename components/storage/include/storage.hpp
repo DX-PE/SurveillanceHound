@@ -22,6 +22,6 @@ bool export_history();
 bool clear_logs();
 bool sleep(const State &);
 bool eject();
-void sound(unsigned effect);
+bool sound(unsigned effect, unsigned volume);
 void diagnostics(const char *text);
 } // namespace sniffer::storage

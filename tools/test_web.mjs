@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {resolve} from 'node:path';
+import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 const [modulePath = 'docs/lab-app/hound.mjs', nativePath = 'build-host-web/simulator_worker'] = process.argv.slice(2);
@@ -48,8 +49,11 @@ try {
   await step('tap', 30, 250); // Display page.
   await step('tap', 30, 250); // Alerts page.
   assert.equal((await step('tap', 30, 76)).screen, 'Sound and vibration');
+  for (const level of [1, 2, 3, 0, 1])
+    assert.equal((await step('tap', 30, 76)).sound_volume, level);
+  assert.equal((await step('tap', 30, 145)).sound_volume, 1); // Test Sound keeps selected level.
   assert.equal((await step('tap', 30, 110)).vibration_mode, 1);
-  assert.equal((await step('tap', 30, 145)).vibration_on, true);
+  assert.equal((await step('tap', 30, 179)).vibration_on, true);
   assert.equal((await step('frame', 0, 0, 200)).vibration_on, false);
   assert.equal((await step('tap', 30, 110)).vibration_mode, 2);
   await step('reset');
@@ -78,7 +82,7 @@ try {
   assert.equal((await step('idle_test', 15)).display_mode, 3);
   assert.equal((await step('tap', 330, 240)).paused, false); // First tap only wakes.
   await step('reset');
-  for (const category of Array.from({length: 19}, (_, i) => i + 4)) {
+  for (const category of Array.from({length: new Set(JSON.parse(await readFile(new URL('../data/signatures/catalog.yaml', import.meta.url), 'utf8')).map(rule => rule.category)).size}, (_, i) => i + 4)) {
     await step('inject', category, 55);
     await step('frame', 0, 0, 4000);
   }

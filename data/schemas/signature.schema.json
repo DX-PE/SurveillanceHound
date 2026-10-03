@@ -112,7 +112,9 @@
         "PWNAGOTCHI",
         "PINEAPPLE",
         "DEAUTH",
-        "EVIL_TWIN"
+        "EVIL_TWIN",
+        "WEARABLE",
+        "DULT_TAG"
       ]
     },
     "generic": {

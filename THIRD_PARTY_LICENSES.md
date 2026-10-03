@@ -29,6 +29,8 @@ No third-party detector code, assets or fixtures are incorporated. No external d
 | Web Crypto | Browser implementation | Platform API; no crypto library bundled | Browser SHA-256 and HMAC bridge; native/device backends unchanged |
 | Google Fast Pair / Find Hub documentation | URLs and retrieval date in provenance | CC-BY-4.0; factual fields independently normalized | Signature facts |
 | STMicroelectronics beacon documentation | URL/date in provenance | Public factual protocol layout; no code/text copied | iBeacon facts |
+| Fieldwatch catalog 90 | cf6562daf3f3a03d7bcb9aed3f5e1d4be46d7799 | MIT, Copyright 2026 Off Grid Pete LLC; notice retained in LICENSES/Fieldwatch-MIT.txt | Selected factual candidates independently normalized; no Kotlin implementation or lookup database imported |
+| Brilliant Labs Frame / Omi / OpenWeave source | Exact revisions in signature-expansion documentation and provenance | Upstream source terms retained; factual UUID/layout consultation, no source implementation copied | Selected advertised/integration fields; no SDK linked |
 | OpenDroneID header | Upstream master consulted 2026-09-21, not linked | Apache-2.0 | Experimental message format review |
 
 The SDK is an upstream distribution with its own mixed component notices. This ledger records the initial review, not a claim that every transitive file has been audited. No GPL/AGPL runtime dependency without an applicable permissive option or explicit runtime exception is intentionally selected. The compiler's build-only GPL license is distinct from licensing the application. Final binary/license compatibility review and archival of all required notices remain release gates.

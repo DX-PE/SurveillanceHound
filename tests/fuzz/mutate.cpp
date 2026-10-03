@@ -33,6 +33,13 @@ int main(int argc, char **argv) {
     beacon.insert(beacon.end(), {222, uint8_t(pwn.size())});
     beacon.insert(beacon.end(), pwn.begin(), pwn.end());
     seeds.push_back(beacon);
+    seeds.push_back({5, 0x16, 0xb2, 0xfc, 2, 1});
+    std::vector<uint8_t> rid_beacon(36);
+    rid_beacon[0] = 0x80;
+    rid_beacon.insert(rid_beacon.end(),
+                      {0, 0, 221, 33, 0xfa, 0x0b, 0xbc, 0x0d, 0, 0xf2, 25, 1, 2, 0x12, 'X'});
+    rid_beacon.resize(73);
+    seeds.push_back(rid_beacon);
     sniffer::Detection d{};
     d.category = sniffer::production_rules[0].category;
     d.rules[0] = &sniffer::production_rules[0];

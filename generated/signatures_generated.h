@@ -3,17 +3,28 @@
 #pragma once
 #include "sniffer/core.hpp"
 namespace sniffer {
-inline constexpr char signature_pack_version[] = "v1-303a0ad30896";
-inline constexpr std::array<Rule, 67> production_rules{{
+inline constexpr char signature_pack_version[] = "v1-b43f1fcb8df0";
+inline constexpr std::array<Rule, 82> production_rules{{
     {"ble.apple.find_my", Category::AIRTAG, Kind::Protocol, "apple_find_my", 75, 79, false, "Apple Find My beacon", "Complete Find My frame; AirTag or another Find My device"},
+    {"ble.axon.fc81", Category::AXON, Kind::Uuid16, "FC81", 65, 79, false, "Axon / TASER ecosystem", "Axon/TASER-assigned BLE service; device and recording state unknown"},
+    {"ble.axon.fe6b", Category::AXON, Kind::Uuid16, "FE6B", 65, 79, false, "Axon / TASER ecosystem", "Axon/TASER-assigned BLE service; device and recording state unknown"},
+    {"ble.axon.fe6c", Category::AXON, Kind::Uuid16, "FE6C", 65, 79, false, "Axon / TASER ecosystem", "Axon/TASER-assigned BLE service; device and recording state unknown"},
+    {"ble.axon.name_body", Category::AXON, Kind::NamePrefix, "Axon Body", 60, 79, false, "Axon name clue", "Axon product-name prefix; mutable broadcast, not authenticated"},
+    {"ble.axon.name_fleet", Category::AXON, Kind::NamePrefix, "Axon Fleet", 60, 79, false, "Axon name clue", "Axon product-name prefix; mutable broadcast, not authenticated"},
+    {"ble.beacon.eddystone", Category::IBEACON, Kind::Protocol, "eddystone", 19, 19, true, "Eddystone beacon", "Informational Eddystone frame; purpose and operator unknown"},
+    {"ble.beacon.estimote", Category::IBEACON, Kind::Uuid16, "FE9A", 19, 19, true, "Estimote beacon clue", "Informational Estimote service; no tracking-activity claim"},
+    {"ble.beacon.kontakt", Category::IBEACON, Kind::Uuid16, "FE6A", 19, 19, true, "Kontakt beacon clue", "Informational Kontakt service; no tracking-activity claim"},
     {"ble.drone.remote_id", Category::DRONE, Kind::Protocol, "remote_id", 85, 100, false, "Remote ID broadcast", "Validated Remote ID Basic ID, Location or System frame"},
+    {"ble.dult.layout", Category::DULT_TAG, Kind::Protocol, "dult", 70, 79, false, "DULT tracker", "DULT location-enabled payload; advertised state is not verified"},
     {"ble.flipper.3081", Category::FLIPPER, Kind::Uuid16, "3081", 75, 79, false, "Flipper service", "Flipper-associated advertised service"},
     {"ble.flipper.3082", Category::FLIPPER, Kind::Uuid16, "3082", 75, 79, false, "Flipper service", "Flipper-associated advertised service"},
     {"ble.flipper.3083", Category::FLIPPER, Kind::Uuid16, "3083", 75, 79, false, "Flipper service", "Flipper-associated advertised service"},
     {"ble.flipper.company", Category::FLIPPER, Kind::Company, "0E29", 65, 79, false, "Flipper Devices radio", "Flipper Devices company identifier"},
     {"ble.flock.accessory", Category::FLOCK, Kind::Uuid128, "E8CCBB38953246A89FE51814DF172E6F", 70, 79, false, "Flock accessory", "Flock accessory service advertised; model unknown"},
     {"ble.flock.battery", Category::FLOCK, Kind::NameExact, "FS Ext Battery", 55, 79, false, "Flock battery clue", "Flock battery name; mutable and spoofable"},
+    {"ble.glasses.frame", Category::GLASSES, Kind::Uuid128, "7A2300015475A6A4654C8431F6AD49C4", 70, 79, false, "Brilliant Labs Frame", "Frame advertised service UUID; recording state unknown"},
     {"ble.glasses.meta", Category::GLASSES, Kind::Uuid16, "FD5F", 60, 79, false, "Meta service clue", "Meta service; glasses attribution needs corroboration"},
+    {"ble.glasses.snap", Category::GLASSES, Kind::Uuid16, "FE45", 45, 49, true, "Snap ecosystem clue", "Snap-assigned BLE service; not proof of Spectacles or recording"},
     {"ble.google.fast_pair", Category::GOOGLE_TAG, Kind::Protocol, "fast_pair_model", 35, 49, false, "Fast Pair device clue", "Fast Pair model advertisement; may be headphones, not a tracker"},
     {"ble.google.find_hub", Category::GOOGLE_TAG, Kind::Protocol, "find_hub", 85, 100, false, "Find Hub network beacon", "Find Hub legacy frame layout; accessory type unknown"},
     {"ble.ibeacon.layout", Category::IBEACON, Kind::Protocol, "ibeacon", 85, 100, false, "iBeacon-format broadcaster", "Exact iBeacon manufacturer layout; not evidence of surveillance"},
@@ -30,6 +41,9 @@ inline constexpr std::array<Rule, 67> production_rules{{
     {"ble.skimmer.module4", Category::SKIMMER, Kind::NameExact, "BT04-A", 30, 49, true, "Serial module clue", "Generic serial module name; does not prove a skimmer"},
     {"ble.tile.feec", Category::TILE, Kind::Uuid16, "FEEC", 70, 79, false, "Tile service", "Tile-assigned advertised service"},
     {"ble.tile.feed", Category::TILE, Kind::Uuid16, "FEED", 70, 79, false, "Tile service", "Tile-assigned advertised service"},
+    {"ble.wearable.bee", Category::WEARABLE, Kind::Uuid128, "03D5D5C4A86C11EE9D898F2089A49E7E", 65, 79, false, "Bee wearable clue", "Bee integration service UUID; recording state unknown"},
+    {"ble.wearable.limitless", Category::WEARABLE, Kind::Uuid128, "632DE001604C446BA80F7963E950F3FB", 65, 79, false, "Limitless wearable clue", "Limitless integration service UUID; recording state unknown"},
+    {"ble.wearable.omi", Category::WEARABLE, Kind::Protocol, "omi_wearable", 65, 79, false, "Omi wearable clue", "Omi name plus service UUID; recording state unknown"},
     {"wifi.alpr.00047d", Category::ALPR, Kind::Oui, "00047D", 40, 49, true, "ALPR vendor clue", "Vendor makes ALPR and other equipment; product unknown"},
     {"wifi.alpr.001885", Category::ALPR, Kind::Oui, "001885", 40, 49, true, "ALPR vendor clue", "Vendor makes ALPR and other equipment; product unknown"},
     {"wifi.alpr.001f92", Category::ALPR, Kind::Oui, "001F92", 40, 49, true, "ALPR vendor clue", "Vendor makes ALPR and other equipment; product unknown"},
@@ -52,6 +66,7 @@ inline constexpr std::array<Rule, 67> production_rules{{
     {"wifi.camera.b8a44f", Category::CAMERA, Kind::Oui, "B8A44F", 60, 79, false, "Axis radio", "Axis-associated vendor prefix; camera model unknown"},
     {"wifi.camera.c056e3", Category::CAMERA, Kind::Oui, "C056E3", 60, 79, false, "Hikvision radio", "Hikvision-associated vendor prefix; camera model unknown"},
     {"wifi.camera.e0a700", Category::CAMERA, Kind::Oui, "E0A700", 60, 79, false, "Verkada radio", "Verkada-associated vendor prefix; camera model unknown"},
+    {"wifi.drone.remote_id", Category::DRONE, Kind::Protocol, "wifi_remote_id", 85, 100, false, "Wi-Fi Remote ID", "Valid Remote ID beacon message pack; unauthenticated claims"},
     {"wifi.flock.bare", Category::FLOCK, Kind::SsidExact, "Flock", 60, 79, false, "Flock-style network", "Flock name from firmware research"},
     {"wifi.flock.name0", Category::FLOCK, Kind::SsidPrefix, "Flock-", 60, 79, false, "Flock-style network", "Flock-style network name; mutable and spoofable"},
     {"wifi.flock.name1", Category::FLOCK, Kind::SsidPrefix, "flock-", 60, 79, false, "Flock-style network", "Flock-style network name; mutable and spoofable"},
