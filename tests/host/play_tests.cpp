@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+#include "sniffer/touch_input.hpp"
 #include "ui.hpp"
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -180,6 +182,98 @@ static void interactions() {
     CHECK(trace.count <= trace.points.size());
     CHECK(trace.classify(999) == Gesture::Unknown && trace.classify(10000) == Gesture::Unknown);
 }
+static void sampled_stylus() {
+    // Reproduce a slow display: 10 ms stylus samples, delivered only every 330 ms.
+    // The old once-per-frame input provides only three or four points per circle.
+    for (bool portrait : {false, true})
+        for (int direction : {-1, 1})
+            for (unsigned duration : {600U, 1000U, 3000U}) {
+                Settings s;
+                s.onboarded = true;
+                s.portrait = portrait;
+                Pet pet;
+                View v(s, pet);
+                v.scanning = true;
+                v.screen = Screen::Yard;
+                v.yard_tricks = true;
+                v.play_progress().training.fill(5);
+                TouchSamples samples;
+                TouchContact contact;
+                unsigned downs = 0, moves = 0, ups = 0;
+                auto replay = [&] {
+                    CHECK(!samples.overflow);
+                    for (unsigned i = 0; i < samples.count; ++i) {
+                        const auto sample = samples.samples[i];
+                        v.now = sample.ms;
+                        switch (contact.update(sample)) {
+                        case TouchPhase::Down:
+                            ++downs;
+                            v.touch_down(sample.x, sample.y);
+                            break;
+                        case TouchPhase::Move:
+                            ++moves;
+                            v.touch_move(sample.x, sample.y);
+                            break;
+                        case TouchPhase::Up:
+                            ++ups;
+                            v.touch_up(contact.last.x, contact.last.y);
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                    samples.clear();
+                };
+                for (unsigned ms = 0; ms <= duration + 180; ms += 10) {
+                    const double angle =
+                        double(direction) * std::min(ms, duration) * 6.283185307 / duration;
+                    const int x = v.width() / 2 + int(std::lround(52 * std::cos(angle)));
+                    const int y = v.height() - 146 + int(std::lround(52 * std::sin(angle)));
+                    const bool down = ms <= duration && ms != duration / 2; // One dropped read.
+                    CHECK(samples.due(ms + 1000));
+                    samples.record({ms + 1000, int16_t(x), int16_t(y), down});
+                    if (ms && ms % 330 == 0)
+                        replay();
+                }
+                replay();
+                CHECK(downs == 1 && moves >= 50 && ups == 1);
+                CHECK(v.touch_trace.count >= 6 && v.touch_trace.count <= 32);
+                if (v.play.activity != PlayActivity::Trick || v.play.trick != 2)
+                    std::fprintf(stderr,
+                                 "stylus portrait=%d direction=%d duration=%u count=%u gesture=%u "
+                                 "activity=%u hint=%s\n",
+                                 portrait, direction, duration, v.touch_trace.count,
+                                 unsigned(v.touch_trace.classify(v.now)), unsigned(v.play.activity),
+                                 v.gesture_hint ? v.gesture_hint : "");
+                CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 2);
+                CHECK(v.play_progress().bond == 0); // Recognition doesn't reward completion.
+            }
+    TouchSamples samples;
+    CHECK(samples.due(0));
+    samples.record({0, 100, 100, true});
+    CHECK(!samples.due(9) && samples.due(10));
+    for (unsigned i = 1; i < 1000; ++i)
+        samples.record({i * 10, 100, 100, true});
+    CHECK(samples.overflow && samples.count == samples.samples.size());
+    samples.clear();
+    CHECK(!samples.overflow && !samples.count);
+    TouchContact contact;
+    CHECK(contact.update({1000, 100, 100, true}) == TouchPhase::Down);
+    CHECK(contact.update({1010, 0, 0, false}) == TouchPhase::None);
+    CHECK(contact.update({1020, 120, 130, true}) == TouchPhase::Move);
+    CHECK(contact.update({1139, 0, 0, false}) == TouchPhase::None);
+    CHECK(contact.update({1140, 0, 0, false}) == TouchPhase::Up);
+    CHECK(contact.last.x == 120 && contact.last.y == 130);
+    CHECK(contact.update({1150, 100, 100, true}) == TouchPhase::Down);
+    contact.cancel_until_release(); // Page change or overflow consumes the held contact.
+    CHECK(contact.update({1160, 110, 110, true}) == TouchPhase::None);
+    CHECK(contact.update({1279, 0, 0, false}) == TouchPhase::None);
+    CHECK(contact.update({1280, 0, 0, false}) == TouchPhase::None);
+    CHECK(contact.update({1300, 100, 100, true}) == TouchPhase::Down);
+    CHECK(contact.update({1, 100, 100, true}) == TouchPhase::None); // Backward clock cancels.
+    CHECK(contact.update({121, 0, 0, false}) == TouchPhase::None);
+    CHECK(contact.update({150, 100, 100, true}) == TouchPhase::Down);
+}
 static void returns_after_alerts() {
     for (bool portrait : {false, true})
         for (auto origin : {Screen::Play, Screen::Yard, Screen::Fetch, Screen::Tricks})
@@ -340,6 +434,7 @@ static void returns_after_alerts() {
 }
 int main() {
     interactions();
+    sampled_stylus();
     returns_after_alerts();
     Settings s;
     s.onboarded = true;

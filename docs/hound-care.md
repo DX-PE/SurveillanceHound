@@ -27,7 +27,7 @@ Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails k
 
 ## Play together — test build
 
-These features are in **0.1.0-alpha.2-pet.3** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+These features are in **0.1.0-alpha.2-pet.4** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
 
 ### Pet, fetch and gesture tricks
 
@@ -44,6 +44,8 @@ The yard has three modes along the bottom: **Pet / Fetch / Tricks**. It uses you
 | Spin | Draw a broad, closed circle in either direction |
 | Roll Over | Swipe sideways |
 | Play Dead | Hold an empty patch of ground for about one second, then release |
+
+On the Hosyond, pet.4 samples the stylus between display tiles so quick strokes can be captured during a slow screen redraw. Draw a broad closed circle for Spin, then lift the stylus. If Spin is still locked, the hint asks you to practice Shake three times first.
 
 Keep gestures inside the field and finish within eight seconds. Releasing outside the field cancels the touch. The emulator also cancels a drag when its tab loses focus. The first touch on a dimmed or sleeping screen only wakes it. Completing Roll Over leaves the hound ready for a belly rub when you return to Pet mode.
 

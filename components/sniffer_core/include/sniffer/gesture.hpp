@@ -7,7 +7,7 @@
 
 namespace sniffer {
 enum class Gesture : uint8_t { Unknown, Tap, Hold, Down, Across, Circle };
-// Fixed-size, screen-space trace. Coarsen long strokes instead of allocating.
+// Fixed-size, screen-space trace. Simplify long strokes instead of allocating.
 struct TouchTrace {
     struct Point {
         int16_t x{}, y{};
@@ -29,11 +29,21 @@ struct TouchTrace {
         if (std::abs(x - last.x) + std::abs(y - last.y) < 4)
             return;
         if (count == points.size()) {
-            // Keep the origin, every second interior point and the newest endpoint.
-            for (unsigned i = 1; i < 16; ++i)
-                points[i] = points[i * 2];
-            points[16] = points[31];
-            count = 17;
+            // Remove the least significant bend. Repeatedly halving the old
+            // points would discard the beginning of a densely sampled circle.
+            unsigned remove = 1;
+            int best = INT32_MAX;
+            for (unsigned i = 1; i + 1 < count; ++i) {
+                const auto a = points[i - 1], b = points[i], c = points[i + 1];
+                const int area = std::abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+                if (area < best) {
+                    best = area;
+                    remove = i;
+                }
+            }
+            for (unsigned i = remove; i + 1 < count; ++i)
+                points[i] = points[i + 1];
+            --count;
         }
         points[count++] = {int16_t(x), int16_t(y)};
     }

@@ -12,6 +12,7 @@
 #include "signatures_generated.h"
 #include "sniffer/core.hpp"
 #include "sniffer/save_retry.hpp"
+#include "sniffer/touch_input.hpp"
 #include "storage.hpp"
 #include "ui.hpp"
 #include <array>
@@ -25,12 +26,13 @@ static MealGuard meals;
 static ui::View view(state.settings, state.pet);
 static std::array<uint8_t, 32> session_key;
 DMA_ATTR static uint16_t tile[ui::View::max_tile_pixels];
-static bool radio_started{}, calibrating{}, was_touch{}, was_button{};
+static bool radio_started{}, calibrating{}, was_button{};
 static board::Point raw_points[3];
-static display::Point last_contact{};
-static uint64_t last_contact_ms{};
+static TouchSamples touch_samples;
+static TouchContact touch_contact;
+static uint32_t touch_polls{}, touch_gap_ms{}, touch_overflows{};
 
-static uint64_t button_at{}, demo_at{}, last_touch{}, last_diag{};
+static uint64_t button_at{}, demo_at{}, last_diag{};
 static SaveRetry saves;
 static Pet real_pet;
 static const Rule demo_flipper{"demo.flipper",
@@ -86,12 +88,98 @@ void diagnostics() {
                   static_cast<unsigned long>(view.dropped), view.battery_adc);
     storage::diagnostics(json);
 }
+void collect_touch() {
+    const uint64_t now = esp_timer_get_time() / 1000;
+    if (!touch_samples.due(now))
+        return;
+    if (touch_samples.polled && now >= touch_samples.last_poll)
+        touch_gap_ms = std::max<uint32_t>(
+            touch_gap_ms, std::min<uint64_t>(UINT32_MAX, now - touch_samples.last_poll));
+    board::Point raw{};
+    const bool pressed = board::touch(raw);
+    touch_samples.record({now, int16_t(raw.x), int16_t(raw.y), pressed});
+    if (touch_polls != UINT32_MAX)
+        ++touch_polls;
+}
+TouchPhase handle_touch(TouchSample sample) {
+    view.now = sample.ms;
+    view.update_display(); // A contact at the idle deadline must still be wake-only.
+    if (sample.pressed) {
+        view.touch_x = sample.x;
+        view.touch_y = sample.y;
+    }
+    const auto phase = touch_contact.update(sample);
+    if (phase == TouchPhase::None)
+        return phase;
+    const board::Point raw_touch{touch_contact.last.x, touch_contact.last.y};
+    if (phase == TouchPhase::Down && calibrating) {
+        raw_points[view.calibration_step] = raw_touch;
+        ++view.calibration_step;
+        if (view.calibration_step == 3) {
+            board::Point targets[3];
+            for (int i = 0; i < 3; ++i) {
+                auto p = display::to_portrait(display::target(i, state.settings.portrait),
+                                              state.settings.portrait);
+                targets[i] = {p.x, p.y};
+            }
+            if (board::calibrate(raw_points, targets, state.calibration)) {
+                calibrating = false;
+                view.screen = state.settings.onboarded ? ui::Screen::Home : ui::Screen::Welcome;
+                save();
+                if (state.settings.onboarded)
+                    begin_radio();
+            } else
+                view.calibration_step = 0;
+        }
+    } else if (!calibrating && state.calibration.valid) {
+        const auto point = board::map(raw_touch, state.calibration);
+        const auto mapped = display::from_portrait({point.x, point.y}, state.settings.portrait);
+        if (phase == TouchPhase::Down)
+            view.touch_down(mapped.x, mapped.y);
+        else if (phase == TouchPhase::Move)
+            view.touch_move(mapped.x, mapped.y);
+        else
+            view.touch_up(mapped.x, mapped.y);
+    } else if (phase == TouchPhase::Down && view.screen == ui::Screen::Welcome) {
+        // Uncalibrated touch begins calibration with the conservative US channel plan.
+        state.settings.region = 0;
+        view.requests |= ui::Calibrate;
+        view.screen = ui::Screen::Calibration;
+    }
+    return phase;
+}
+void replay_touch() {
+    if (touch_samples.overflow) {
+        view.touch_cancel();
+        touch_contact.cancel_until_release();
+        if (touch_overflows != UINT32_MAX)
+            ++touch_overflows;
+    } else {
+        for (unsigned i = 0; i < touch_samples.count; ++i) {
+            const auto screen = view.screen;
+            const bool portrait = state.settings.portrait;
+            const auto calibration_step = view.calibration_step;
+            const auto phase = handle_touch(touch_samples.samples[i]);
+            if (view.screen != screen || state.settings.portrait != portrait ||
+                view.calibration_step != calibration_step || phase == TouchPhase::Up ||
+                (phase == TouchPhase::Down && !view.touch_trace.active)) {
+                // Remaining points belong to the old visible page/calibration target.
+                view.touch_cancel();
+                touch_contact.cancel_until_release();
+                break;
+            }
+        }
+    }
+    touch_samples.clear();
+}
 void app_task(void *) {
     esp_task_wdt_add(nullptr);
     unsigned brightness = state.settings.brightness;
     bool display_on = true, button_woke = false;
     for (;;) {
         esp_task_wdt_reset();
+        collect_touch();
+        replay_touch();
         view.now = esp_timer_get_time() / 1000;
         view.update_tag_watch();
         view.update_display();
@@ -157,57 +245,6 @@ void app_task(void *) {
                                    state.settings.sound_level());
             }
         }
-        board::Point raw_touch{};
-        bool pressed = board::touch(raw_touch);
-        if (pressed) {
-            view.touch_x = raw_touch.x;
-            view.touch_y = raw_touch.y;
-            last_contact_ms = view.now;
-            if (!calibrating && state.calibration.valid) {
-                const auto point = board::map(raw_touch, state.calibration);
-                last_contact = display::from_portrait({point.x, point.y}, state.settings.portrait);
-            }
-        }
-        if (pressed && !was_touch && view.now - last_touch > 150) {
-            last_touch = view.now;
-            if (calibrating) {
-                raw_points[view.calibration_step] = raw_touch;
-                ++view.calibration_step;
-                if (view.calibration_step == 3) {
-                    board::Point targets[3];
-                    for (int i = 0; i < 3; ++i) {
-                        auto p = display::to_portrait(display::target(i, state.settings.portrait),
-                                                      state.settings.portrait);
-                        targets[i] = {p.x, p.y};
-                    }
-                    if (board::calibrate(raw_points, targets, state.calibration)) {
-                        calibrating = false;
-                        view.screen =
-                            state.settings.onboarded ? ui::Screen::Home : ui::Screen::Welcome;
-                        save();
-                        if (state.settings.onboarded)
-                            begin_radio();
-                    } else
-                        view.calibration_step = 0;
-                }
-            } else if (state.calibration.valid) {
-                view.touch_down(last_contact.x, last_contact.y);
-            } else if (view.screen == ui::Screen::Welcome) {
-                // Before calibration, BOOT chooses the conservative US channel plan.
-                // A tap starts calibration; region remains US until Settings is usable.
-                state.settings.region = 0;
-                view.requests |= ui::Calibrate;
-                view.screen = ui::Screen::Calibration;
-            }
-        }
-        if (pressed && was_touch && !calibrating && state.calibration.valid)
-            view.touch_move(last_contact.x, last_contact.y);
-        // Brief resistive-panel sample dropouts must not split a drag into taps.
-        const bool released = was_touch && !pressed && view.now - last_contact_ms >= 120;
-        if (released && !calibrating)
-            view.touch_up(last_contact.x, last_contact.y);
-        if (pressed || released)
-            was_touch = pressed;
         bool button = board::button();
         if (button && !was_button) {
             button_at = view.now;
@@ -435,7 +472,7 @@ void app_task(void *) {
                 "strong=%lu "
                 "likely=%lu uptime_s=%llu watch=%u watch_tags=%u watch_seconds=%llu "
                 "watch_minutes=%u watch_gap=%lu watch_filter=%lu watch_clock=%lu "
-                "threshold=%u snoozed=%u\n",
+                "threshold=%u snoozed=%u touch_polls=%lu touch_gap_ms=%lu touch_overflows=%lu\n",
                 static_cast<unsigned long>(view.heap), static_cast<unsigned long>(view.min_heap),
                 static_cast<unsigned long>(view.largest_heap),
                 static_cast<unsigned long>(view.stack_free),
@@ -454,7 +491,10 @@ void app_task(void *) {
                 static_cast<unsigned long>(view.tag_watch.gap_resets),
                 static_cast<unsigned long>(view.tag_watch.filter_resets),
                 static_cast<unsigned long>(view.tag_watch.clock_skips),
-                unsigned(state.settings.threshold), unsigned(view.snoozed_until() > view.now));
+                unsigned(state.settings.threshold), unsigned(view.snoozed_until() > view.now),
+                static_cast<unsigned long>(touch_polls), static_cast<unsigned long>(touch_gap_ms),
+                static_cast<unsigned long>(touch_overflows));
+            touch_gap_ms = 0;
             last_health = view.now;
         }
         bool alert = view.alert_until > view.now && !view.paused;
@@ -473,6 +513,7 @@ void app_task(void *) {
         if (wanted_on) {
             // Replace old display RAM before lighting a waking screen.
             for (int y = 0; y < view.height(); y += view.tile_rows()) {
+                collect_touch();
                 view.render(y, std::span(tile).first(view.width() * view.tile_rows()));
                 board::blit(y, view.tile_rows(),
                             std::span(tile).first(view.width() * view.tile_rows()));
@@ -486,7 +527,10 @@ void app_task(void *) {
             }
         }
         display_on = wanted_on;
-        vTaskDelay(pdMS_TO_TICKS(20));
+        collect_touch();
+        vTaskDelay(pdMS_TO_TICKS(10));
+        collect_touch();
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 } // namespace
