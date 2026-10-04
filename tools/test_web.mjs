@@ -121,6 +121,38 @@ try {
   await step('tap', 380, 140);
   assert.equal((await step('inject', 0, 66)).play_activity, 0);
   assert.equal((await step()).screen, 'Pet');
+  // Direct tree preview must work from pause/saver, with the tree preference off,
+  // and on repeated clicks inside the normal ten-minute automatic cooldown.
+  await step('reset');
+  await step('screen', 32);
+  await step('tap', 40, 209); // Disable the automatic gag.
+  await step('screen', 5);
+  await step('tap', 330, 240); // Pause sniffing.
+  await step('idle_test', 0);
+  const treePreview = await step('play_test', 0);
+  assert.equal(treePreview.play_activity, 3);
+  assert.equal(treePreview.paused, false);
+  assert.equal(treePreview.display_mode, 0);
+  assert.equal(treePreview.fullness, 70);
+  assert.equal(treePreview.events, 0);
+  await step('frame', 0, 0, 9000);
+  assert.equal((await step('play_test', 0)).play_activity, 3);
+  assert.equal((await step('frame', 0, 0, 9500)).play_activity, 3);
+  assert.equal((await step('frame', 0, 0, 601)).play_activity, 0);
+  assert.equal((await step('play_test', 0)).play_activity, 3);
+  const activeSnack = await step('inject', 0, 66);
+  const previewAfterSnack = await step('play_test', 0);
+  assert.equal(previewAfterSnack.play_activity, 3);
+  assert.equal(previewAfterSnack.alert_active, false);
+  assert.equal(previewAfterSnack.snack_phase, 0);
+  for (const field of ['pet','outfit','fullness','mood','events','bond','preview_xp','discoveries'])
+    assert.equal(previewAfterSnack[field], activeSnack[field]);
+  assert.equal((await step('tag_watch_test', 11, 66)).tag_watch_warning, true);
+  const previewAfterWatch = await step('play_test', 0);
+  assert.equal(previewAfterWatch.play_activity, 3);
+  assert.equal(previewAfterWatch.tag_watch_warning, false);
+  assert.equal(previewAfterWatch.tag_watch_armed, true);
+  assert.equal((await step('inject', 0, 66)).play_activity, 0); // New alerts still interrupt.
   for (let breed = 0; breed < 6; ++breed) {
     await step('reset');
     await step('screen', 2);

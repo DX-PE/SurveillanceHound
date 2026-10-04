@@ -295,11 +295,18 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
         }
     } else if (command == "play_test" && a >= 0 && a <= 2) {
         if (a == 0) {
+            // Immediate, repeatable preview in this synthetic session only.
             app->view.screen = ui::Screen::Home;
             app->view.wake_display();
             app->view.cancel_play();
-            app->time_offset += 90000;
-            app->view.now += 90000;
+            app->view.paused = false;
+            app->view.play_progress().quiet_tree = 1;
+            app->view.alert_until = app->view.meal_until = app->view.celebration_until = 0;
+            app->view.happy_until = app->view.unlock_until = app->view.level_until = 0;
+            for (auto &entry : app->view.tag_watch.entries)
+                entry.acknowledged = true;
+            app->view.start_play(PlayActivity::CameraTree);
+            app->view.play.tree_after = app->view.now + 600000;
         } else if (a == 1) {
             app->time_offset += 20000;
             app->view.now += 20000;

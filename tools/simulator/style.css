@@ -112,9 +112,10 @@ canvas.downscaled { image-rendering: auto; }
 canvas:focus-visible { outline: 2px solid var(--mint); }
 .device-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: #c4afd2; font: 7px ui-monospace, monospace; letter-spacing: .08em; }
 .device-bottom button { border-radius: 12px; background: #17131e; font: 8px ui-monospace, monospace; padding: 4px 10px; min-height: 24px; border-color: #514056; }
-.display-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.display-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .display-controls > span { font: 9px ui-monospace, monospace; letter-spacing: .06em; color: var(--mint); }
 .display-controls button { background: transparent; border-color: var(--line); }
+.display-controls .preview-tree { color: var(--amber); border-color: #604435; }
 nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 nav button { background: var(--panel); border-color: var(--line); padding: 7px 4px; }
 .caption { font-size: 10px; color: var(--muted); margin: 0; }
