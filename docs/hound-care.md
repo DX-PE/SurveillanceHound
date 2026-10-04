@@ -24,3 +24,25 @@ Scent Book counts eligible emitted observations, including repeat updates, rathe
 Outfit unlocks stay earned until **Reset progress**, which also clears the Scent Book and equipped outfit. Reset retains observation logs and ignored devices. The selected outfit and unlocks are shared across all six dogs; changing breed keeps the equipped accessory. Demo outfits and progress are temporary.
 
 Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails keep a light outline in dark scenes and on the saver. All characters and food sprites are [original project artwork](assets.md).
+
+## Play together — test build
+
+These features are in **0.1.0-alpha.2-pet.1** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+
+### Fetch and tricks
+
+Choose **Play fetch**, then tap the field to throw the ball. The selected dog runs out and brings it back; every fourth completed fetch includes a short keep-the-ball moment. Choose **Teach tricks** and tap a trick’s button to practice it. There are no swipe or drawn gestures.
+
+Sit starts unlocked. Three completed practices unlock the next trick in order: **Sit → Shake → Spin → Roll Over → Play Dead**. Five practices mark a trick mastered, and mastered tricks remain replayable. Bond, fetch totals, training and the camera-tree preference are saved separately for each breed; the equipped outfit remains shared.
+
+Completed fetch/trick rounds add 8/6 bond and 5 mood at most once per 15 seconds. Practice and fetch totals still count during that reward cooldown. Petting adds 2 bond at most once per 30 seconds. Bond never decays and reaches Buddies / Good Pals / Best Buddies / Inseparable at 50 / 150 / 350 / 700. Play does not award food, meals, detector XP or scent discoveries.
+
+Sniffing continues during play. An eligible alert, following warning or leaving the activity cancels the round without a reward. Manual play also works with sniffing paused. Reduced animation uses quieter poses.
+
+### Camera-tree scene
+
+With **Camera tree: On**, a hound on Home may walk over to a tree made of seven CCTV cameras, lift a leg and pee on it after 90 seconds without touch, an eligible alert or an earned meal. Sniffing must be on and the screen awake. It repeats at most once per ten minutes. Touch or an alert interrupts it; it does not wake or postpone the screen saver. Reduced animation uses a still dog and stream.
+
+In the local emulator, click **Preview tree pee** directly beneath the device display. It starts or restarts the animation immediately without advancing the clock, keeping the selected dog, outfit and progress. It wakes the screen, resumes simulated sniffing, enables the tree scene and clears active simulated alerts. Existing Watch entries are acknowledged for the preview; the Watch remains armed. This preview does not change the board’s quiet-period timing.
+
+Progress uses internal flash and needs no SD card. **Reset progress** also resets play progress for all dogs. The Companion V4 migration retains existing ignores, discoveries and outfit. An older release cannot read that format: a downgrade requires the same board’s private pre-test backup and loses later progress. See [test-build validation](testing.md#pet-play-development-branch).

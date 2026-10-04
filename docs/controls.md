@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Controls and settings
 
-The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the emulator just as you would touch the board.
+The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the emulator just as you would touch the board. This guide includes the unmerged [pet-play controls](hound-care.md#play-together-test-build); tricks use on-screen buttons, not swipe gestures.
 
 ## Control reference
 
@@ -17,7 +17,8 @@ The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the em
 | Scent Book → COVERAGE | Five help pages on supported signals, silent devices and detection limits; Back returns to the same book page |
 | Home → hound name / Settings → Dog wardrobe | Preview accessories, see requirements and equip unlocked gear |
 | Alert or Log → details → Snooze / Ignore | Quiet all alerts for 5/15/60 minutes or ignore the selected device/category |
-| Settings → first page | Manage ignored scents, resume alerts, open Scent Book, wardrobe or Atmosphere |
+| Home → PLAY / Settings → Play together | Fetch, trick school, per-dog bond and the camera-tree toggle; test build only |
+| Settings → first page | Manage ignored scents, resume alerts, open Play together, wardrobe or Atmosphere |
 | Settings → More: Display → Display options | Brightness, immediate saved Panel inversion toggle, animation, color/touch test and screen saver |
 | Settings → More: Display → Display options → Screen saver / Timeouts | Configure independent idle timeouts or preview your bouncing hound; first waking touch only wakes |
 | Log → sighting → Follow Scent | Follow reception from that radio identity; Home → Follow returns to it |
@@ -28,7 +29,7 @@ Manual UTC is marked as manual in records and resets after power loss. Battery m
 
 ## Settings pages
 
-Settings always opens on **Hound**, with **Wardrobe, Atmosphere, Scent Book, Ignored scents and Snooze/Resume alerts**. The More button names the next page: **Display → Alerts → Data → Maintenance → Tools**, then back to Hound. Returning from a submenu keeps its parent page; tapping the main SET tab or cycling to Settings with BOOT returns to Hound.
+Settings always opens on **Hound**, with **Wardrobe, Atmosphere, Play together, Ignored scents and Snooze/Resume alerts** in this test build. The released alpha.2 has Scent Book in place of Play together; Home → BOOK remains available in both. The More button names the next page: **Display → Alerts → Data → Maintenance → Tools**, then back to Hound. Returning from a submenu keeps its parent page; tapping the main SET tab or cycling to Settings with BOOT returns to Hound.
 
 **Settings → More: Display → Display options → Panel inversion** changes the LCD color polarity immediately and saves it on the real device. Keep it **Off** on the tested Hosyond board; enabling it turns the dark background light and changes the dog colors. Its value is restored at boot. Demo inversion is temporary and the real setting is restored when leaving demo. The simulator previews the same color reversal without altering the underlying theme.
 

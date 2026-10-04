@@ -35,6 +35,12 @@ The preview advances the virtual clock through ten minutes of eligible sightings
 
 On wide windows, scroll either control panel independently while keeping the device in the same capture region. Sample, signal and preview buttons do not scroll the page automatically. Smaller windows stack the controls under the display. Use **Reset test session** to clear the emulator's temporary state, or **Try first boot** to rehearse onboarding.
 
+## Pet-play previews — test build
+
+This checkout includes the unmerged pet-play experiment. **Preview tree pee**, directly beneath the device, starts or restarts the scene immediately with your chosen dog. It wakes Home, resumes simulated sniffing, enables the tree scene and clears active simulated alerts without advancing time or changing progress.
+
+Use Home → **PLAY** for fetch and trick school. **Preview all tricks** unlocks the temporary session’s tricks; **Wait 20 seconds** advances the virtual clock. See [Play together](hound-care.md#play-together-test-build) for automatic tree timing and saved bond behavior. The public alpha.2 lab does not include these controls.
+
 ## Other previews
 
 - **Care for your hound:** choose Hungry hound or Low mood, then send a Flipper or Pineapple sample.

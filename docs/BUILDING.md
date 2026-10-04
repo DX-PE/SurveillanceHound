@@ -80,7 +80,9 @@ Older generated `sdkconfig` files keep their previous values: regenerate or expl
 
 `components/storage/state_store.cpp` is the shared production NVS writer/loader. CRC-protected generation slots commit a complete state; newer state generations require their companion and appearance parts rather than silently dropping ignores or preferences. Record versions are independent of the overall state envelope:
 
-| Record | Current released format | Upgrade behavior |
+This branch adds **Companion V4 (1,152 bytes)** for per-dog play records and migrates the public V3 format below. See [test-build validation and rollback](testing.md#pet-play-development-branch). Other rows still describe the current branch.
+
+| Record | Public alpha.2 format | Upgrade behavior |
 | --- | --- | --- |
 | State envelope | V5 | Migrates legacy whole-state and split-record saves; V5 requires appearance and companion records |
 | Settings | V5, 40 bytes | V4 expanded category masks; V5 adds saved volume in the former padding byte. Old sound on/off is retained, with Low when enabled |

@@ -3,6 +3,8 @@
 
 Updated **2026-10-04**. Current prerelease: **v0.1.0-alpha.2**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
 
+This checkout also contains **0.1.0-alpha.2-pet.1**, an unmerged pet-play test build installed on one development Hosyond. Fetch, tricks, per-dog bond and the camera-tree scene are described in [hound care](hound-care.md#play-together-test-build). They are not included in the public alpha.2 installer. Their visual/reboot acceptance is separate from the five confirmed roadmap features below.
+
 ## Current capabilities
 
 The five [selected roadmap features](ROADMAP.md#selected-for-this-iteration)—Scent Book, dog wardrobe, Snooze and Ignore, Follow Scent, and Atmosphere and personality—are hardware validated on the Hosyond 4-inch ESP32, confirmed by the maintainer on 2026-10-04.
@@ -24,7 +26,7 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 | Tag identity | Supported Samsung broadcast identity/state; selected-card Ignore fix; 64 saved ignores | Long-run recognition through ID rotation; AirTag rotation continuity is not implemented |
 | Travel Watch | Ten-minute repeated-presence heuristic, progress and red warning; trigger seen on Hosyond | Controlled moving/stationary tests; no GPS or confirmed movement |
 | Storage | Incremental SD validation, export feedback, safe eject, internal saves and authenticated ignore backups | Reader-based export/backup file checks, long exports and further SD/card combinations |
-| Builds and tests | Pinned ESP-IDF 6.0.2; 19 host suites, seeded mutation checks, native/Wasm parity and release build passed | Final release sign-off and the remaining physical/RF gates |
+| Builds and tests | Pinned ESP-IDF 6.0.2; 20 host suites in this test branch, seeded mutation checks, native/Wasm parity and release build passed | Final release sign-off and the remaining physical/RF gates |
 | Audio and vibration | Speaker startup fix, saved volume and manual test; optional LRA alert patterns | Calibrated speaker output/current, distortion, and physical motor/driver operation |
 | Memory and power | Bounded queues, diagnostics, memory reductions, manual calibration and audio off by default | 80 KB minimum-heap target, measured power, battery tests and formal eight-hour soak |
 | Documentation | Hound-themed Zensical site, browser lab and combined docs/lab workflow | Recheck the built artifact and deployment for each future publication |

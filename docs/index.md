@@ -17,6 +17,10 @@ An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps 
 
 </div>
 
+!!! note "Pet-play test build"
+
+    This local checkout includes unmerged fetch, tricks, bond and camera-tree features. The browser installer still offers public alpha.2. See [the play guide](hound-care.md#play-together-test-build) for test-build controls.
+
 ## Pick your trail
 
 <div class="grid cards" markdown>

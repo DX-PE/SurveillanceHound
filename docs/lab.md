@@ -8,6 +8,10 @@ hide:
 
 Tap the screen to explore. Choose a dog, send a sample scent, or preview the red Travel Watch warning. Everything runs in this browser tab with synthetic sightings and temporary progress.
 
+!!! note "Pet-play test build"
+
+    This local preview includes fetch, tricks, bond and the camera-tree scene. Use **Preview tree pee** beneath the device to start the scene immediately. These additions are not in the public alpha.2 release. [Play guide](hound-care.md#play-together-test-build).
+
 [Open the full-window lab](lab-app/index.html){ .md-button .md-button--primary target="_blank" rel="noopener" }
 [Lab guide and controls](simulator.md){ .md-button }
 
