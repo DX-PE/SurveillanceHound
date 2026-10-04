@@ -13,7 +13,7 @@ struct PlayProgress {
     uint8_t quiet_tree{1};
     bool operator==(const PlayProgress &) const = default;
     bool available(unsigned trick) const {
-        return trick < trick_count && (!trick || training[trick - 1] >= 3);
+        return trick < trick_count;
     }
     void befriend(unsigned amount) {
         bond = uint16_t(std::min(1000U, unsigned(bond) + amount));
@@ -29,7 +29,7 @@ struct PlayProgress {
         if (bond > 1000 || quiet_tree > 1)
             return false;
         for (unsigned i = 0; i < trick_count; ++i)
-            if (training[i] > 5 || (training[i] && !available(i)))
+            if (training[i] > 5)
                 return false;
         return true;
     }

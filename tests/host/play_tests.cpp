@@ -67,30 +67,21 @@ static void interactions() {
         v.touch_move(cx, v.height() - 28);
         v.touch_up(cx, v.height() - 28);
         CHECK(v.screen == Screen::Yard && pet.mood == 72);
-        // Gesture tricks honor the same training requirements as their buttons.
+        // Every gesture works before any training; school is optional.
         v.tap(v.width() - 40, v.height() - 28);
         CHECK(v.yard_tricks);
         v.touch_down(cx + 35, y + 90);
         v.now += 100;
         v.touch_up(cx + 35, y + 90);
-        CHECK(v.play.activity == PlayActivity::None); // Shake is still locked.
-        for (int i = 0; i < 3; ++i) {
-            v.touch_down(cx, y + 8);
-            v.now += 300;
-            v.touch_move(cx + 2, y + 35);
-            v.now += 300;
-            v.touch_up(cx + 1, y + 72);
-            CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 0);
-            v.now += 4000;
-            v.tick_play();
-            CHECK(v.play_progress().training[0] == i + 1);
-        }
-        v.touch_down(cx + 35, y + 90);
-        v.now += 100;
-        v.touch_up(cx + 35, y + 90);
         CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 1);
         v.cancel_play();
-        v.play_progress().training.fill(5);
+        v.touch_down(cx, y + 8);
+        v.now += 300;
+        v.touch_move(cx + 2, y + 35);
+        v.now += 300;
+        v.touch_up(cx + 1, y + 72);
+        CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 0);
+        v.cancel_play();
         const std::array<TouchTrace::Point, 9> circle = {{{0, -50},
                                                           {36, -36},
                                                           {50, 0},
@@ -124,6 +115,7 @@ static void interactions() {
         v.touch_up(v.width() - 35, y + 85);
         CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 4);
         v.cancel_play();
+        CHECK((v.play_progress().training == std::array<uint8_t, 5>{}));
         const auto progress = v.play_progress();
         v.touch_down(cx, y + 30);
         v.touch_up(cx + 22, y + 42);
@@ -196,7 +188,6 @@ static void sampled_stylus() {
                 v.scanning = true;
                 v.screen = Screen::Yard;
                 v.yard_tricks = true;
-                v.play_progress().training.fill(5);
                 TouchSamples samples;
                 TouchContact contact;
                 unsigned downs = 0, moves = 0, ups = 0;
@@ -498,16 +489,19 @@ int main() {
     v.event(d);
     CHECK(v.play.activity == PlayActivity::Fetch && v.screen == Screen::Fetch);
     v.cancel_play();
-    // Each practice unlocks the next trick after three rewarded completions.
+    // Practice in any order, including the last trick first. No prerequisites.
     v.screen = Screen::Tricks;
-    CHECK(!v.start_play(PlayActivity::Trick, 1));
-    for (unsigned trick = 0; trick < trick_count; ++trick) {
+    CHECK(!v.start_play(PlayActivity::Trick, trick_count));
+    CHECK(!v.start_play(PlayActivity::Trick, 255));
+    for (unsigned ntrick = 0; ntrick < trick_count; ++ntrick) {
+        const unsigned trick = trick_count - 1 - ntrick;
         for (unsigned n = 1; n <= 5; ++n) {
             v.now += 20000;
             CHECK(v.start_play(PlayActivity::Trick, trick));
             v.now += 4000;
             v.tick_play();
             CHECK(v.play_progress().training[trick] == n);
+            CHECK(valid_companion(v.companion));
         }
     }
     CHECK(valid_companion(v.companion));
@@ -613,6 +607,8 @@ int main() {
     CHECK(!valid_companion(migrated));
     migrated.play[0] = {};
     migrated.play[0].training[4] = 1;
+    CHECK(valid_companion(migrated));
+    migrated.play[0].training[4] = 6;
     CHECK(!valid_companion(migrated));
     v.demo = false;
     v.companion.ignored[0] = {123, Category::AIRTAG};

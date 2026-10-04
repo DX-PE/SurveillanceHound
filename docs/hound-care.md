@@ -27,7 +27,7 @@ Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails k
 
 ## Play together — test build
 
-These features are in **0.1.0-alpha.2-pet.4** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+These features are in **0.1.0-alpha.2-pet.5** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
 
 ### Pet, fetch and gesture tricks
 
@@ -35,7 +35,7 @@ The yard has three modes along the bottom: **Pet / Fetch / Tricks**. It uses you
 
 - **Pet:** stroke back and forth across the hound’s head or body, or tap for a pat. Hearts and a happy pose acknowledge affection. Choose **Belly rub** above the field to lie the dog down; **Head rub** returns it to sitting. Pet mode keeps strokes separate from trick commands.
 - **Fetch:** drag the ball from the left side of the field and release it where you want the throw to land. A tap anywhere in the field also throws. The hound runs out and brings it back; every fourth completed fetch includes a short keep-the-ball moment. **Back** returns to the yard.
-- **Tricks:** use the gestures below inside the field. Choose **Buttons** for the existing trick list, or open **Teach tricks** from Play together. Unknown and locked gestures show a hint without awarding progress.
+- **Tricks:** use the gestures below inside the field. Choose **Buttons** for the trick list, or open **Trick School / Optional** from Play together. All five tricks work immediately, by gesture or button. Unknown gestures show a hint without awarding progress.
 
 | Trick | Gesture in Tricks mode |
 | --- | --- |
@@ -45,11 +45,11 @@ The yard has three modes along the bottom: **Pet / Fetch / Tricks**. It uses you
 | Roll Over | Swipe sideways |
 | Play Dead | Hold an empty patch of ground for about one second, then release |
 
-On the Hosyond, pet.4 samples the stylus between display tiles so quick strokes can be captured during a slow screen redraw. Draw a broad closed circle for Spin, then lift the stylus. If Spin is still locked, the hint asks you to practice Shake three times first.
+On the Hosyond, pet.4 samples the stylus between display tiles so quick strokes can be captured during a slow screen redraw. Draw a broad closed circle for Spin, then lift the stylus. Spin works without practicing any other trick first.
 
 Keep gestures inside the field and finish within eight seconds. Releasing outside the field cancels the touch. The emulator also cancels a drag when its tab loses focus. The first touch on a dimmed or sleeping screen only wakes it. Completing Roll Over leaves the hound ready for a belly rub when you return to Pet mode.
 
-Sit starts unlocked. Three completed practices unlock the next trick in order: **Sit → Shake → Spin → Roll Over → Play Dead**. Five practices mark a trick mastered, and mastered tricks remain replayable. Bond, fetch totals, training and the camera-tree preference are saved separately for each breed; the equipped outfit remains shared.
+**Trick School is optional.** Practice any trick in any order; five completed practices mark that trick mastered. Mastery is a progress marker, not a requirement for gestures or buttons. All tricks remain available, including after switching dogs or resetting progress. Bond, fetch totals, training and the camera-tree preference are saved separately for each breed; the equipped outfit remains shared.
 
 Completed fetch/trick rounds add 8/6 bond and 5 mood at most once per 15 seconds. Practice and fetch totals still count during that reward cooldown. Yard petting adds 2 mood at most once per three seconds and 2 bond at most once per 30 seconds; happy feedback still responds during the cooldown. Bond never decays and reaches Buddies / Good Pals / Best Buddies / Inseparable at 50 / 150 / 350 / 700. Play does not award food, meals, detector XP or scent discoveries.
 

@@ -841,13 +841,6 @@ void View::touch_up(int x, int y) {
         show_gesture_hint("HEAD TILT... TRY THE HINTS ABOVE");
         return;
     }
-    if (!play_progress().available(trick)) {
-        constexpr const char *hints[] = {
-            "", "PRACTICE SIT 3 TIMES FIRST", "PRACTICE SHAKE 3 TIMES FIRST",
-            "PRACTICE SPIN 3 TIMES FIRST", "PRACTICE ROLL OVER 3 TIMES FIRST"};
-        show_gesture_hint(hints[trick]);
-        return;
-    }
     if (start_play(PlayActivity::Trick, trick))
         show_gesture_hint(trick_names[trick]);
 }
@@ -1988,7 +1981,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         std::snprintf(text, sizeof(text), "BOND %u / 1000   FETCHES %u", p.bond, p.fetches);
         c.text(16, 102, text, muted, 1);
         button(c, {16, 117, l.w - 32, 32}, "ENTER PLAY YARD");
-        button(c, {16, 157, l.w - 32, 32}, "TEACH TRICKS");
+        button(c, {16, 157, l.w - 32, 32}, "TRICK SCHOOL / OPTIONAL");
         button(c, {16, 197, l.w - 32, 32}, p.quiet_tree ? "CAMERA TREE: ON" : "CAMERA TREE: OFF",
                p.quiet_tree);
         button(c, l.more(), "BACK TO PATROL");
@@ -2080,13 +2073,9 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         if (!fetching && !active) {
             for (unsigned i = 0; i < trick_count; ++i) {
                 const auto &p = play_progress();
-                if (p.available(i))
-                    std::snprintf(text, sizeof(text), "%s / %u OF 5%s", trick_names[i],
-                                  p.training[i], p.training[i] == 5 ? " MASTERED" : "");
-                else
-                    std::snprintf(text, sizeof(text), "%s / LEARN %s FIRST", trick_names[i],
-                                  trick_names[i - 1]);
-                button(c, {12, 66 + int(i) * 32, l.w - 24, 29}, text, p.available(i));
+                std::snprintf(text, sizeof(text), "%s / %u OF 5%s", trick_names[i], p.training[i],
+                              p.training[i] == 5 ? " MASTERED" : "");
+                button(c, {12, 66 + int(i) * 32, l.w - 24, 29}, text, true);
             }
         } else {
             c.box(12, 66, l.w - 24, l.h - 163, grid);
@@ -2167,7 +2156,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                listening() ? "NOSE STILL ON / ALERTS INTERRUPT PLAY" : "SNIFFING PAUSED", muted, 1);
         c.text(16, l.h - 22,
                now < play.reward_after ? "BOND RECHARGING / PRACTICE STILL COUNTS"
-                                       : "PRACTICE 3 TIMES TO UNLOCK NEXT TRICK",
+                                       : "ALL TRICKS READY / PRACTICE IS OPTIONAL",
                muted, 1);
         break;
     }

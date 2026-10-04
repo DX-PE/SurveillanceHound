@@ -160,9 +160,9 @@ try {
     await step('tap', 20 + breed % 3 * 152, 80 + Math.floor(breed / 3) * 98);
     assert.equal((await step('play_test', 0)).play_activity, 3);
     for (const delta of [1200, 2400, 3000, 2400]) await step('frame', 0, 0, delta);
-    await step('screen', 32);
-    await step('play_test', 2);
-    for (let trick = 0; trick < 5; ++trick) {
+    await step('screen', 34);
+    assert.deepEqual((await step()).training, [0,0,0,0,0]);
+    for (const trick of [4,2,0,3,1]) {
       assert.equal((await step('tap', 40, 75 + trick * 32)).play_activity, 2);
       for (const delta of [500, 500, 750, 2500]) await step('frame', 0, 0, delta);
     }
@@ -189,7 +189,7 @@ try {
     await step('touch_move', cx + 25, y + 45);
     const petted = await step('touch_up', cx - 20, y + 45);
     assert.equal(petted.mood, beforePetting.mood + 2); assert.equal(petted.bond, 2); assert.equal(petted.play_activity, 0);
-    await step('play_test', 2); // Unlocks this synthetic session only.
+    assert.deepEqual((await step()).training, [0,0,0,0,0]); // No school before gestures.
     await step('screen', 35);
     assert.equal((await step('tap', width - 40, height - 28)).yard_tricks, true);
     const strokes = [

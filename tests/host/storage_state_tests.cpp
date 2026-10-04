@@ -131,6 +131,7 @@ int main() {
     original.pet.meals = 7;
     original.companion.unlock(original.pet.xp);
     original.companion.equipped = 1;
+    original.companion.play[0].training = {5, 3, 0, 0, 0}; // Existing sequential progress.
     CHECK(original.companion.ignore(1234, Category::FLIPPER));
     original.calibration.valid = true;
     original.calibration.ax = 0.123f;
@@ -152,7 +153,7 @@ int main() {
     changed.companion.equipped = 4;
     changed.companion.play[1].bond = 750;
     changed.companion.play[1].fetches = 37;
-    changed.companion.play[1].training = {5, 4, 3, 2, 0};
+    changed.companion.play[1].training = {0, 1, 0, 5, 2}; // Optional practice, any order.
     changed.companion.play[1].quiet_tree = 0;
     changed.companion.ignored[0] = {5678, Category::FLIPPER};
     CHECK(changed.companion.ignore(9999, Category::AIRTAG));
@@ -295,6 +296,8 @@ int main() {
         flash["hound_companion"][env.generation % 2 ? "slot1" : "slot0"] =
             Bytes(bytes, bytes + sizeof(env));
         const auto v3_flash = flash;
+        auto v3_expected = original;
+        v3_expected.companion.play = {}; // V3 predates play progress.
         for (bool mode : {false, true}) {
             buffered = mode;
             for (unsigned boundary = 1; boundary <= 12; ++boundary) {
@@ -309,7 +312,7 @@ int main() {
                 restart();
                 storage::State recovered;
                 CHECK(storage::load(recovered));
-                same_saved(recovered, original);
+                same_saved(recovered, v3_expected);
                 CHECK(recovered.companion.version == 4);
                 for (const auto &play : recovered.companion.play)
                     CHECK(play == PlayProgress{});
