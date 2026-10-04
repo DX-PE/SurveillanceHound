@@ -26,7 +26,7 @@ The browser preview uses **synthetic events and RAM-only state**, even when a C3
 
 1. Start sniffing if the hound is sleeping.
 2. In the controls beside or below the device, find **Tag Watch**.
-3. Choose AirTag / Find My, Samsung Tag, Tile or Google Tag.
+3. Choose AirTag / Find My, Samsung Tag, Tile, Google Tag or DULT Tag.
 4. Select **Preview red warning**.
 
 The preview advances the virtual clock through ten minutes of eligible sightings. The compact warning and red background appear without waiting ten real minutes. The selected category must have its detector and alerts enabled and its demo identity must not be ignored. [Travel Watch](tag-watch.md) explains the live rules.

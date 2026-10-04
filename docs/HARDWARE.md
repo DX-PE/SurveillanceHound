@@ -48,13 +48,14 @@ Use [SD card and saved state](storage.md) for logging, export and safe eject. A 
 
 ## Acceptance measurements
 
-The following checks describe the tested Hosyond, not every board revision. Completed checks below were reported by the maintainer on **2026-10-03**; they were not repeated as part of release packaging.
+The following checks describe the tested Hosyond, not every board revision. The maintainer reported the cold-boot, display/touch and SD checks on **2026-10-03**, and the five selected roadmap features on **2026-10-04**. These confirmations were not repeated as part of release packaging.
 
 | Check | Status |
 | --- | --- |
 | 50 USB cold boots | Tested; maintainer report |
 | Display and four-corner touch | Tested; maintainer report |
 | Missing/full/interrupted SD | Tested; maintainer report |
+| Scent Book, wardrobe, Snooze/Ignore, Follow Scent and Atmosphere | Hardware validated; maintainer report 2026-10-04 |
 | Speaker Test Sound and volume controls | Confirmed on Treedix 1 W, 8Ω speaker; High is quiet |
 | Controlled Wi-Fi/BLE capture loss and detection accuracy | Pending controlled RF testing |
 | Minimum internal heap ≥80 KB | Not established across conditions; earlier overnight SD run reported about 82 KB current / 72 KB minimum |

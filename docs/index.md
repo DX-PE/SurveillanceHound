@@ -7,7 +7,7 @@
 
 ## Good dog. Sharp nose.
 
-An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps local logs, and turns each discovery into a snack for your hound.
+An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps local logs, and turns eligible sightings into snacks for your hound.
 
 [Get started](getting-started.md){ .md-button .md-button--primary }
 [Try the Hound](lab.md){ .md-button }

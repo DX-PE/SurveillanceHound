@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-# Validation
+# Hardware and regression test plan
+
+This is a reusable test procedure, not a list of all checks still pending. See [hardware evidence](HARDWARE.md#acceptance-measurements) and [current status](STATUS.md) for confirmed results and remaining gates. Use the [device worksheet](device-checklist.md) to record the exact build, board, supply, card and conditions for each run.
 
 Host CTest groups cover portable parsing, OUI/UUID/company/payload matching, confidence limits/fusion/expiry, malformed radio lengths, JSON escaping, RFC HMAC, pseudonym separation, deauth windows, legitimate multi-AP negatives, dedupe restoration, pet mechanics, demo isolation, deterministic generation/provenance failures, privacy exports, manifests and host log recovery. UI tests exercise onboarding and render all screens into guarded tiles.
 
@@ -26,7 +28,7 @@ Hardware status: Scent Book, dog wardrobe, and Snooze and Ignore were confirmed 
 
 Host coverage: both orientations, all categories, six dogs and six outfit choices; locked/equipped gear, XP/discovery milestones, synthetic isolation, frozen ignore targets, 5/15/60-minute expiry, early resume, full ignore list, per-device/category matching and restoration.
 
-On the display board, verify V1/V2/V3 upgrade and V4 save/reboot, including power cuts between each namespace write and the generation commit. Missing/corrupt V4 companion data must disable scanning rather than lose ignores. Confirm saved outfits, discovery totals and ignores survive reboot; snooze clears. Repeat a known signal and an unrelated signal in the same category: only the selected identity should be quiet. Verify audio and LED behavior, log writes and feeding during snooze. Check all accessory frames, both orientations and touch targets on the real LCD. Measure heap and stack headroom with the enlarged state/storage queue.
+On the display board, verify supported legacy upgrades and current save/reboot behavior, including interrupted namespace writes and the generation commit. Follow the [current record formats](BUILDING.md#saved-state-compatibility); missing/corrupt required companion data must not silently lose ignores. Confirm saved outfits, discovery totals and ignores survive reboot; snooze clears. Repeat a known signal and an unrelated signal in the same category: only the selected identity should be quiet. Verify audio and LED behavior, log writes and feeding during snooze. Check all accessory frames, both orientations and touch targets on the real LCD. Measure heap and stack headroom with the enlarged state/storage queue.
 
 ## Follow Scent and Atmosphere
 
@@ -46,7 +48,7 @@ Host checks repeat two Samsung-category identities and one Apple-category identi
 
 Render feeding and non-feeding alerts in both orientations, compare the dog and sniff-control pixels against the same frame without an alert, then tap the compact Snooze/Ignore button. Check long evidence text remains inside the card. Validate low-heap recovery and priority of existing critical notices. Exercise storage snapshot exhaustion/reuse, independent copies and FreeRTOS-style byte copies of each payload kind.
 
-On the Hosyond, record byte-addressable free/minimum/largest heap after startup, through repeated detections and multiple 60-second NVS saves. Verify zero radio-init/save errors and inspect queue drops and task watermarks. Test simultaneous saves/critical sleep, SD logging/export and power interruption when card testing resumes; the two-snapshot limit must fail visibly rather than overwrite an in-flight save. SD testing has resumed with a user-confirmed 32 GB mount. Compare heap with the card absent and with active logging, then through export and safe eject. The short run does not replace the eight-hour soak or the minimum-heap acceptance gate.
+On the Hosyond, record byte-addressable free/minimum/largest heap after startup, through repeated detections and multiple 60-second NVS saves. Verify zero radio-init/save errors and inspect queue drops and task watermarks. Test simultaneous saves/critical sleep, SD logging/export and power interruption with an SD card inserted; the two-snapshot limit must fail visibly rather than overwrite an in-flight save. SD testing has resumed with a user-confirmed 32 GB mount. Compare heap with the card absent and with active logging, then through export and safe eject. The short run does not replace the eight-hour soak or the minimum-heap acceptance gate.
 
 ## Tag Watch
 
@@ -69,19 +71,19 @@ Export/save feedback regression: both Data and Tools must show immediate export 
 Hound-care regression: verify five-minute boundaries, preserved partial intervals, zero/100 saturation, long uptime and backward-clock rebasing; a meal must reset the needs timer and rescue low stats without altering XP/cooldown rules. Non-meals, demo events and disallowed low-confidence clues must not feed saved state. Resetting progress at long uptime must start a fresh needs timer. Check each breed with low fullness alone and low mood alone, both orientations, paused sleep and reduced animation. Confirm visible tears/slow movement, eaten-food recovery and bounded hops that keep the name and controls clear. Demo decay, petting and snacks must not change saved needs or XP. On hardware, verify saved needs after a controlled reboot and measure heap with SD logging during animations.
 
 
-## SD and saved-progress checks — 2026-09-22
+<span id="sd-and-saved-progress-checks-2026-09-22"></span>
 
-The combined hound-care, export/save feedback and safe-eject update is installed on Hosyond (release `8c7f238516184b4421d3009979428dbf9690443eed306e95a6638e66e12fa6a8`). Before updating, the saved state had SCOUT/beagle, Trail Bandana, 474 XP, 93 meals, fullness/mood 100/100 and six ignores. NVS was backed up privately; all five selected-generation record CRCs validated.
+## SD and saved-progress checks
 
-1. Verify normal boot, dog/outfit/settings/ignores and SD OK. Export history: observe pending then completed row count. Verify SD WRITES advances after exporting.
-2. Change a visible preference (for example brightness from 100 to 90) and note needs/outfit/ignore count. On Diagnostics page 3, NVS SAVES must advance and NVS ERRORS remain zero. Wait for the save before the controlled reboot.
-3. Eject SD and wait for SAFE TO REMOVE. Record failures rather than removing during EJECTING. Once safe, read the card on a computer. Validate every complete export with tools/validate_export.py; older incomplete exports without a manifest must not be reported as successful. Retain aggregate counts/checksum results, never private raw rows, in repository test evidence.
-4. Power off, reinsert the card, and restart. Verify SD OK, continued log writes, and the noted settings/progress/outfit/ignores. Needs can change during powered-on time; no offline decay is applied. Travel Watch and temporary snooze intentionally clear on reboot.
-5. Interrupted-save host coverage executes the production NVS loader/writer with both immediate-write (pinned SDK) and buffered-commit models. Cuts at all twelve set/commit boundaries and failures before those calls must recover a whole old/new generation. Physical power-cut/flash-page fault injection remains a separate acceptance test; these host models do not emulate flash hardware.
+The maintainer has confirmed export completion, safe eject/remount, resumed writes and saved-state retention, alongside missing/full/interrupted SD tests. Independent card-file verification and broader NVS fault injection remain open; keep these checks repeatable on future builds.
 
-After these checks, prepare the eight-hour overnight run with the card mounted, normal scanning enabled and stable USB power. Do not open serial during a manually armed Watch; this adapter has reset the board on open. Record start/end uptime, heap/minimum/largest, SD writes/exports/errors, NVS saves/errors and UI responsiveness. Controlled moving/stationary tag tests are planned for the following day.
+1. Note the selected dog, outfit, needs, settings and ignore count. Export history; verify the visible completed record count and increasing SD WRITES afterward.
+2. Change one saved preference. Check that NVS SAVES increases and NVS ERRORS remains zero; queue acceptance alone is not durability evidence.
+3. Eject and wait for **SAFE TO REMOVE**. With a card reader, validate completed exports using `tools/validate_export.py`. A folder without a valid manifest is incomplete. Keep raw rows and board backups private.
+4. Power off, reinsert and reboot. Confirm **SD OK**, continued log writes and saved preferences/progress. Needs decay only during powered-on time; Travel Watch and snooze intentionally reset on reboot.
+5. On a backed-up development board, test interrupted NVS writes separately from interrupted SD writes. Host tests model API boundaries, not physical flash-page faults.
 
-Current physical results: 581-record completion and SAFE TO REMOVE confirmed. Private NVS readback verifies retained preferences/calibration/outfit/ignores and new progress saved after reboot. Safe eject/power-off/reinsertion/reboot returned SD OK and the saved outfit according to the user. After remount, the user confirmed increasing SD WRITES, NVS SAVES: 1 and NVS ERRORS: 0. No reader is available, so independent card-file validation remains deferred rather than passed. The final guarded firmware is installed and hash-verified.
+For an eight-hour run, use stable USB power, normal scanning and the card mounted. Record start/end uptime, heap/minimum/largest, stack watermarks, radio drops/errors, SD writes/exports/errors, NVS saves/errors and UI responsiveness. A short boot or an unrecorded overnight run does not complete this gate.
 
 ## Ignore with detections arriving during review
 
@@ -115,7 +117,7 @@ Long-run Ignore regression: feed two real-parser Samsung FD5A identities through
 
 Host checks: fill all 64 entries; reject a 65th without eviction; remove entries on the final page; preserve a full list after save/reboot; migrate a real-layout 16-entry V1 envelope at every interrupted NVS write boundary; reject invalid legacy records without rewriting them. SD tests cover round trips, wrong/zero keys, per-board filenames, unchanged saves, deletion snapshots, short writes, open/read/flush/sync/close failures, all truncated lengths, every corrupted byte, trailing data, and two damaged copies.
 
-On Hosyond, after safe eject and app-only upgrade, verify the previous ignore count, SCOUT/outfit and settings, 64-slot capacity, and no fresh alerts for unchanged ignored identities. Open Ignored scents → SD backup and confirm SD BACKUP SAVED with the expected count. Add/remove an entry and verify the backup count follows; Eject SD must finish before card removal and later internal saves must report SD EJECTED with no card access. Repeat without a card and in demo. Reboot normally and check the current internal list wins over older SD state. Measure HEAP/LARGEST/storage stack during backup and radio transitions; threshold stays 80,000 bytes. No reader is currently available, so independent physical file recovery remains deferred.
+On Hosyond, after safe eject and app-only upgrade, verify the previous ignore count, selected dog/outfit and settings, 64-slot capacity, and no fresh alerts for unchanged ignored identities. Open Ignored scents → SD backup and confirm SD BACKUP SAVED with the expected count. Add/remove an entry and verify the backup count follows; Eject SD must finish before card removal and later internal saves must report SD EJECTED with no card access. Repeat without a card and in demo. Reboot normally and check the current internal list wins over older SD state. Measure HEAP/LARGEST/storage stack during backup and radio transitions; threshold stays 80,000 bytes. Independent physical file recovery requires a card reader and remains unverified.
 
 Visually compare Beagle, Dalmatian and Husky on Midnight, Sunset, Daylight, all scenes and the black saver. Check dark ears/tails, selected outfit, walking/eating/crying poses, portrait/landscape, saver corners and Travel Watch red background. Rim must move with the dog and keep the original fur colors.
 
@@ -123,7 +125,7 @@ Visually compare Beagle, Dalmatian and Husky on Midnight, Sunset, Daylight, all 
 
 Validate a 4,000-row historical file plus torn tail incrementally; each call may consume at most its configured line/directory-entry budget, allowing the caller to process controls. Confirm complete-row corruption is retained, short tails repaired, cancellation closes every reader without repair, and close/truncate/fsync failures cannot return SAFE TO REMOVE. Exercise deferred snapshots replacing older state without a third allocation, retained manual-backup intent through queue rejection, repeated-tap coalescing, final success acknowledgement, demo isolation and export deferral during SD CHECK.
 
-On the board, a large card should show SD CHECK plus advancing record/file counts, NVS SAVES should advance while checking, and Eject must finish without waiting for the whole history. After checking, confirm SD BACKUP SAVED and increasing SD WRITES. If counts do not advance, capture the checking count, NVS count/errors and heap; mounting alone is not evidence of worker progress. Verify the 16 saved ignores and SCOUT/Brass Collar survive the correction. Independent card-file validation still needs a reader.
+On the board, a large card should show SD CHECK plus advancing record/file counts, NVS SAVES should advance while checking, and Eject must finish without waiting for the whole history. After checking, confirm SD BACKUP SAVED and increasing SD WRITES. If counts do not advance, capture the checking count, NVS count/errors and heap; mounting alone is not evidence of worker progress. Verify the saved ignore list, selected dog and outfit survive the update. Independent card-file validation still needs a reader.
 
 
 ### Displayed alert selection / immediate AirTag repeats

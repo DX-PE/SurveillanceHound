@@ -17,7 +17,7 @@ Open **Settings → More: Display → More: Alerts → Sound and Vibration**.
 
 | Setting | Behavior |
 | --- | --- |
-| Sound | Independent audio switch; vibration also works with sound off |
+| Volume: Off / Low / Medium / High | Saved speaker level; vibration also works with sound off |
 | Vibration: Off | Default, including upgrades from earlier firmware |
 | Vibe: Alerts and Watch | Ordinary eligible detections and Travel Watch warnings |
 | Vibe: Watch only | Travel Watch warnings only |

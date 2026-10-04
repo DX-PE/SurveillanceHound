@@ -11,7 +11,7 @@ Open [Try the Hound](lab.md) for the browser lab, with synthetic sightings and t
 
 [Buy the tested Hosyond 4-inch ESP32 board](https://amzn.to/4d4VI5R) (affiliate link).
 
-The [browser flasher](flash.md) installs the initial alpha release without an SDK. It performs a full installation, resetting settings, ignored identities and game progress. Additional board support is coming soon.
+The [browser flasher](flash.md) installs the current alpha.2 prerelease without an SDK. It performs a full installation, resetting settings, ignored identities and game progress. Additional board support is coming soon.
 
 To build from source instead, use the pinned SDK and a repository path without spaces. After activating ESP-IDF:
 
@@ -20,14 +20,14 @@ idf.py build
 ./tools/flash.sh /dev/ttyUSB0
 ```
 
-Replace the serial port with the display board's port. See [BUILDING](BUILDING.md) for SDK installation, the four profiles, Docker, and development packaging. Start bring-up on USB power. The tested Hosyond uses **Panel inversion: Off**. Initial display, card export/eject and saved-state checks are recorded in [hardware measurements](HARDWARE.md); full touch, SD/NVS durability, audio and battery validation remain open.
+Replace the serial port with the display board's port. See [BUILDING](BUILDING.md) for SDK installation, the four profiles, Docker, and development packaging. Start bring-up on USB power. The tested Hosyond uses **Panel inversion: Off**. The maintainer has confirmed 50 USB cold boots, display/four-corner touch, missing/full/interrupted SD checks, speaker Test Sound and volume, and the five selected roadmap features on the Hosyond. See [hardware evidence and remaining measurements](HARDWARE.md#acceptance-measurements) for the scope; controlled RF, formal soak, power and further storage testing remain open.
 
 ### First use
 
-1. Power the board over USB and complete the on-screen region, privacy and touch setup.
-2. Choose a dog and name. Landscape and rotation lock are the defaults.
-3. Start sniffing. Open **LOG** for evidence and **SCAN** for detector switches.
-4. Use **SET → Alert types** to quiet categories while keeping their logs, or **Ignore** to quiet one supported identity.
+1. Power the board over USB and complete touch calibration, then choose the region.
+2. Choose a dog and name, then select Private logging or explicitly enable Research mode. Landscape and rotation lock are the defaults.
+3. Sniffing starts after onboarding. Use **Start/Stop sniffing** to pause or resume; open **LOG** for evidence and **SCAN** for detector switches.
+4. Use **SET → More: Display → Alert types** to quiet categories while keeping their logs, or **Ignore** to quiet one supported identity.
 5. Start **Travel Watch** manually when wanted; it starts off after each reboot.
 
 A quiet scan does not establish that an area is free of cameras or trackers. Read [coverage and limits](DETECTIONS.md) before interpreting detections.
@@ -53,6 +53,6 @@ The recorded 100-second room test received **33 Samsung FD5A advertisements**, w
 
 ## Development status
 
-Follow [TEST_PLAN](TEST_PLAN.md), record measurements in [HARDWARE](HARDWARE.md), and track readiness in [STATUS](STATUS.md). Formal display/touch checks, SD/NVS power interruptions, 50 cold boots, the eight-hour soak, the 80 KB runtime heap target, measured capture loss, battery calibration/current draw and controlled product-signature captures remain outstanding.
+Follow [TEST_PLAN](TEST_PLAN.md), record measurements in [HARDWARE](HARDWARE.md), and track readiness in [STATUS](STATUS.md). Remaining acceptance includes a formal eight-hour soak, the 80,000-byte minimum internal-heap target, measured capture loss, independent passive RF verification, battery calibration/current draw, controlled product-signature captures and further NVS fault/card-file checks. Confirmed tests are listed separately from these open gates.
 
 This hardware observes 2.4 GHz Wi-Fi and legacy BLE only. It does not cover 5/6 GHz Wi-Fi, BLE extended advertising or coded PHY. Phone GPS/companion work is deferred. No cloud service, active probing, sensitive-export path or on-device rule editor is included.

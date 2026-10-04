@@ -9,7 +9,7 @@ License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Animation frame ranges: idle 0-3; walk 4-7; sniff 8-10; alert 11-12; eat 13-16; sleep 17-19; hungry 20-21; happy 22-24. Side-walk uses frames 25–28 and side-eat uses 29–32. Current UI includes happy/level-up and meal-recovery poses.
 
-The UI draws original food silhouettes for all 19 categories, including a dolphin for Flipper and pineapple for Pineapple. Audio is a project-owned brief low-amplitude step envelope, not a copied sound effect.
+The UI draws original food silhouettes for all 21 categories, including a dolphin for Flipper and pineapple for Pineapple. Audio is a project-owned brief low-amplitude step envelope, not a copied sound effect.
 
 The Hound redesign uses six original canine silhouettes and breed markings with colored patrol bandanas. The broad neon/mascot presentation was informed by an external public UI reference requested by the user; no reference sprites or drawing code were imported.
 

@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Device acceptance worksheet
 
-Build hash: pending. Board revision: pending. Tester/date: pending.
+Reusable worksheet: the boxes below are blank for the next test run. They are not the project’s current acceptance status; see [recorded hardware evidence](https://surveillancehound.dx.pe/HARDWARE/#acceptance-measurements).
+
+Build hash: ______. Board revision: ______. Tester/date: ______.
 
 - [ ] USB cold boot 50 times; no reset loop.
 - [ ] RGB565 primary colors, portrait rotation, clipping and tile seams.
@@ -25,4 +27,4 @@ Build hash: pending. Board revision: pending. Tester/date: pending.
 - [ ] Power states and charging temperatures recorded.
 - [ ] Eight-hour soak: no reset/leak, internal heap target, responsive touch, bounded queues/files.
 
-Complete the remaining features in docs/STATUS.md before signing release acceptance.
+Complete the remaining acceptance gates in [current status](https://surveillancehound.dx.pe/STATUS/) before signing release acceptance.

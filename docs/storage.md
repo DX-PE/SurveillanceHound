@@ -16,6 +16,12 @@ python3 tools/validate_export.py ./community-export
 
 Nothing is uploaded. Raw MACs, SSIDs, payloads and Remote ID serials/coordinates are excluded from sanitized exports. The device collects no GPS location. See [privacy](PRIVACY.md) and [export format](COMMUNITY_EXPORT.md).
 
-Version 1, 2, 3 and 4 saves migrate to version 5, preserving pet progress, privacy settings, recent meals and touch calibration. Old cat selection slots become Husky, Labrador and Dalmatian. Settings, pet, system, companion and appearance state use CRC-protected generation slots in separate NVS namespaces. V4 and V5 commits require the companion record; V5 also requires the appearance record. Interrupted or corrupt state never silently discards ignores or preferences. Older saves start with Midnight / Signal Grid / occasional speech / detailed panel. Appearance record V3 migrates V1/V2 while retaining the V5 generation scheme; it keeps theme/scene/speech/panel choices, defaults inversion off and supplies the 2/5/15-minute idle defaults. Companion V2 migrates the previous 16-entry ignore list into 64 slots. Retain a private pre-upgrade NVS backup before downgrading: older firmware cannot read these newer records. Simulator state is not persisted.
+## Internal saved state
+
+Settings, hound progress, calibration, recent meals, ignored identities, Scent Book, outfit and appearance live in internal NVS; no card is required. A full browser installation erases them. An application-only update using the matching partition layout migrates supported older saves; see [updating an existing Hound](flash.md#updating-an-existing-hound).
+
+The current release uses a V5 state envelope, Settings V5, Companion V3 and Appearance V3. Their independent versions should not be confused with one another. CRC-protected generation slots preserve a complete saved state; incomplete/corrupt generations cannot silently discard ignores or preferences. Legacy 16-entry ignore lists expand to 64 entries, and earlier 19-category statistics migrate to 21 categories. Old appearance records receive the 2/5/15-minute idle defaults while retaining existing choices. Sound On/Off is preserved, with Low volume when enabled. The [build guide](BUILDING.md#saved-state-compatibility) describes the formats.
+
+Older firmware cannot read the upgraded records. Retain a private pre-update backup from the same board before downgrading. Simulator state is temporary and is not persisted.
 
 See [ignore backups](IGNORE_STORAGE.md) for the separate authenticated recovery copy and its limits.

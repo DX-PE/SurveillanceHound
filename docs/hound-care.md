@@ -9,7 +9,7 @@ The eating sequence ends in happy hops for about four seconds. Reduced animation
 
 ## Scent Book and outfits
 
-Scent Book counts emitted observations, including repeat updates, rather than unique devices. First/last times are manual UTC when available; unset times remain unknown. Statistics start when this feature is installed or progress is reset. Existing saves retain XP and earn eligible XP outfits, without inventing historical sightings. Evidence pages use the latest 32 RAM log entries; they may be empty after reboot even when totals remain saved.
+Scent Book counts eligible emitted observations, including repeat updates, rather than unique devices. Informational Eddystone/Estimote/Kontakt clues do not add discoveries or unlock outfits. First/last times are manual UTC when available; unset times remain unknown. Statistics start when this feature is installed or progress is reset. Existing saves retain XP and earn eligible XP outfits, without inventing historical sightings. Evidence pages use the latest 32 RAM log entries; they may be empty after reboot even when totals remain saved.
 
 | Outfit | Unlock |
 |---|---|
@@ -21,6 +21,6 @@ Scent Book counts emitted observations, including repeat updates, rather than un
 | Sunglasses | Discover 10 categories |
 
 
-Outfit unlocks stay earned until **Reset progress**, which also clears the Scent Book and equipped outfit. Reset retains observation logs and ignored devices. Each dog has its own saved equipped accessory. Demo outfits and progress are temporary.
+Outfit unlocks stay earned until **Reset progress**, which also clears the Scent Book and equipped outfit. Reset retains observation logs and ignored devices. The selected outfit and unlocks are shared across all six dogs; changing breed keeps the equipped accessory. Demo outfits and progress are temporary.
 
 Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails keep a light outline in dark scenes and on the saver. All characters and food sprites are [original project artwork](assets.md).
