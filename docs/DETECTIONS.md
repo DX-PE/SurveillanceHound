@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Detection coverage and limits
 
-The development pack has **82 enabled rules covering all 21 categories**, plus three disabled candidates. See [additional signatures](signature-expansion.md) for the October 3 additions, sources and migration notes. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
+The alpha.2 pack has **82 enabled rules covering all 21 categories**, plus three disabled candidates. See [additional signatures](signature-expansion.md) for the October 3 additions, sources and migration notes. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
 
 | Category | Clues used | Important limit |
 |---|---|---|
 | FLOCK | Documented B4:1E:52 vendor prefix, Flock name/SSID forms, external-battery name and 128-bit service | Name or vendor evidence alone does not identify a camera model; GATT services may not be advertised |
 | AXON | AB2/AB3/AB4/AXON Wi-Fi names/vendor prefix; Axon BLE names and FE6B/FE6C/FC81 services | Names and addresses can be changed |
 | GLASSES | Meta FD5F, Frame advertised UUID and Snap FE45 | Meta/Snap are ecosystem clues; no recording-state claim |
-| SKIMMER | HC-03/05/06, RN42, BT04-A module names | Low only; ordinary hobby modules are common |
+| SKIMMER | HC-03/05/06, RN42, BT04-A module names | Low only; ordinary hobby modules are common, and Classic-only models are outside passive BLE reception |
 | RAVEN | 3100–3500 service family | Low only; generic UUIDs and non-advertised GATT services cause ambiguity/misses |
 | AIRTAG | Exact Apple Find My manufacturer layout, subtype 12 | Find My beacon, accessory unknown; deliberately excludes subtype 07 AirPods traffic |
 | TILE | FEED/FEEC services | Tile service clue, model unknown |

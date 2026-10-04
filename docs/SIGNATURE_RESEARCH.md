@@ -5,7 +5,7 @@ For the independent primary-source review of roadmap items 1–8, use the [2026-
 
 ## External reference review
 
-**Historical review:** the later authorized implementation adds 67 enabled rules. See [DETECTIONS.md](DETECTIONS.md) and current provenance for shipped behavior; the findings below describe the earlier review.
+**Historical review:** the September implementation later enabled 67 rules; the current pack has 82 enabled rules across 21 categories. See [DETECTIONS.md](DETECTIONS.md) and current provenance for shipped behavior; the findings below describe the earlier review.
 
 Reviewed 2026-09-21 (local date), at the user's request. The source name, URL and revision are omitted from this published review. The original consultation involved GPL-3.0 source; this record does not claim independent primary-source verification.
 
@@ -25,8 +25,8 @@ The inspected external documentation was partly stale: it describes AirTag subty
 
 ## Independent checks and implementation implications
 
-The primary research paper [Track You, section 2.2](https://petsymposium.org/2023/files/papers/issue4/popets-2023-0102.pdf) documents Apple manufacturer ID `0x004C`, Find My type `0x12`, unpaired type `0x07`, and a status byte distinguishing device classes. A future Hound parser should validate complete AD structures, then label generic Find My traffic separately from an AirTag-specific classification. Synthetic positive and negative cases, including other Apple accessories, are needed before enabling it.
+The primary research paper [Track You, section 2.2](https://petsymposium.org/2023/files/papers/issue4/popets-2023-0102.pdf) documents Apple manufacturer ID `0x004C`, Find My type `0x12`, unpaired type `0x07`, and a status byte distinguishing device classes. The resulting parser now validates complete AD structures and labels subtype 12 as Find My traffic with an unknown accessory; the AirTag category is not a model guarantee. Synthetic positive and negative cases cover other Apple accessory formats. Product accuracy still requires controlled captures.
 
 IEEE's public MA-L CSV and text endpoints returned HTTP 418 during this review, so vendor registrations were not independently verified. Searches of Axon's public documentation did not establish the listed SSID prefixes. These remain candidates requiring direct evidence and hardware captures; source comments are not validation.
 
-Hound currently has disabled synthetic placeholders for Flock, Axon and AirTag in `data/signatures/catalog.yaml`. This review changed documentation only. It did not enable detection, change alerts, import third-party implementation code, rebuild firmware or restart the local simulator.
+At the time of this review, Hound had disabled synthetic placeholders for Flock, Axon and AirTag in `data/signatures/catalog.yaml`. This review changed documentation only. It did not enable detection, change alerts, import third-party implementation code, rebuild firmware or restart the local simulator.

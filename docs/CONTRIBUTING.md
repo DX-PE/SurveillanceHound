@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Contributing
 
-Start with a small, reviewable change and describe the observed problem or proposed behavior. This repository is preparing for an open-source development release; [status](STATUS.md) distinguishes implemented features from validation still pending.
+Start with a small, reviewable change and describe the observed problem or proposed behavior. The project is available as an open-source alpha release; [status](STATUS.md) distinguishes implemented features from validation still pending.
 
 ## Set up
 

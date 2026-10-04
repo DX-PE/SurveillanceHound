@@ -10,5 +10,6 @@
   "software_verification": "see testing.md and release workflow results",
   "usb_cold_boots": "50 tested, maintainer report 2026-10-03",
   "display_four_corner_touch": "tested, maintainer report 2026-10-03",
-  "missing_full_interrupted_sd": "tested, maintainer report 2026-10-03"
+  "missing_full_interrupted_sd": "tested, maintainer report 2026-10-03",
+  "selected_roadmap_features": "Scent Book, wardrobe, Snooze/Ignore, Follow Scent and Atmosphere: hardware validated on Hosyond, maintainer report 2026-10-04"
 }

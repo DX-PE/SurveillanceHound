@@ -29,20 +29,14 @@ idf.py -C tests/c3_radio -B "$PWD/build-c3" build
 idf.py -C tests/c3_radio -B "$PWD/build-c3" -p /dev/ttyACM0 flash monitor
 ```
 
-The test automatically performs one 20-second pause, then continues receive-only scanning. The C3 currently has this test firmware installed. Do not flash the E32R40T image onto it.
+The test automatically performs one 20-second pause, then continues receive-only scanning. This report describes the dated test, not what is currently installed on a connected C3. Do not flash the E32R40T image onto it.
 
-The original 4 MB flash was backed up before testing, outside the repository, at:
-
-`/path/to/private-backups/esp32-c3-before-hound.bin`
-
-Backup SHA-256: `c0e705515fb42fa83b2d16823bc83633237b9ef7f235263c3cd7f536336bbf39`.
-
-To restore, stop serial monitoring and run the following with the same SDK environment:
+Before testing, preserve the board’s full flash in a private backup and record its checksum. To restore that same board from its own backup, stop serial monitoring and run the following with the same SDK environment, replacing the example path:
 
 ```sh
 python -m esptool --chip esp32c3 --port /dev/ttyACM0 write-flash 0x0 "/path/to/private-backups/esp32-c3-before-hound.bin"
 ```
 
-The backup may contain the board's previous private settings; it is not a distributable release artifact. E32R40T display/touch, SD/NVS durability, battery/audio, calibrated power and eight-hour soak tests remain pending.
+The backup may contain the board's previous private settings; it is not a distributable release artifact. For display-board confirmations and remaining acceptance work, use the [hardware guide](HARDWARE.md#acceptance-measurements).
 
-Test application: 853,904 bytes; SHA-256 `56e7abde3bfc364d62a573d910bdfc4321cb7058e7b8c6d1ab4297ac742a1d0a`.
+Historical test application (not a current release checksum): 853,904 bytes; SHA-256 `56e7abde3bfc364d62a573d910bdfc4321cb7058e7b8c6d1ab4297ac742a1d0a`.

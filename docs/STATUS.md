@@ -24,10 +24,12 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 | Tag identity | Supported Samsung broadcast identity/state; selected-card Ignore fix; 64 saved ignores | Long-run recognition through ID rotation; AirTag rotation continuity is not implemented |
 | Travel Watch | Ten-minute repeated-presence heuristic, progress and red warning; trigger seen on Hosyond | Controlled moving/stationary tests; no GPS or confirmed movement |
 | Storage | Incremental SD validation, export feedback, safe eject, internal saves and authenticated ignore backups | Reader-based export/backup file checks, long exports and further SD/card combinations |
-| Builds and tests | Pinned ESP-IDF 6.0.2; 19 host suites, seeded mutation checks, native/Wasm parity and release build passed | Remote CI result and final release sign-off; see the release workflow results |
+| Builds and tests | Pinned ESP-IDF 6.0.2; 19 host suites, seeded mutation checks, native/Wasm parity and release build passed | Final release sign-off and the remaining physical/RF gates |
 | Audio and vibration | Speaker startup fix, saved volume and manual test; optional LRA alert patterns | Calibrated speaker output/current, distortion, and physical motor/driver operation |
 | Memory and power | Bounded queues, diagnostics, memory reductions, manual calibration and audio off by default | 80 KB minimum-heap target, measured power, battery tests and formal eight-hour soak |
-| Documentation | Hound-themed Zensical site, browser lab and combined docs/lab workflow | Release-specific workflow/deployment results |
+| Documentation | Hound-themed Zensical site, browser lab and combined docs/lab workflow | Recheck the built artifact and deployment for each future publication |
+
+The alpha.2 [firmware/host workflow](https://github.com/DX-PE/SurveillanceHound/actions/runs/37159613276) and [documentation workflow](https://github.com/DX-PE/SurveillanceHound/actions/runs/37159613267) both completed successfully. These results cover the published alpha.2 source; later documentation edits require their own publication checks.
 
 ## Hardware evidence
 
@@ -39,6 +41,8 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 - Earlier overnight readings were about 82 KB free / 72 KB minimum, with increasing SD writes. The minimum-heap acceptance target is still unmet.
 - A C3 room test received Samsung FD5A advertisements, but did not isolate a particular physical tag as their source.
 
-## Before an OSS release
+<span id="before-an-oss-release"></span>
+
+## Before a stable release
 
 Complete the [release gates](RELEASE.md): retain accurate limitations, complete license/provenance review, record hardware acceptance and assemble verified artifacts. Source availability must not be presented as completed product-accuracy validation. Phone GPS, tag ringing, active probing and the remaining planned detection expansions stay deferred or research-only; see the [roadmap](ROADMAP.md).

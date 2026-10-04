@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Detection expansion: research and coding handoff for items 1–8
 
-Reviewed **2026-09-23**, against commit `37c33927a074d22a2a41e53b3ce6d11647a695c3`. This is the implementation handoff for [roadmap items 1–8](ROADMAP.md). The research itself added no enabled rules or hardware validation. The live baseline remains **67 rules / 19 categories**. This independent vendor/standards review does not retroactively verify the historical signature catalogue.
+Reviewed **2026-09-23**, against commit `37c33927a074d22a2a41e53b3ce6d11647a695c3`. This is the implementation handoff for [roadmap items 1–8](ROADMAP.md). The research itself added no enabled rules or hardware validation. The reviewed baseline was **67 rules / 19 categories**; current alpha.2 coverage is **82 / 21**, described in [additional signatures](signature-expansion.md). This independent vendor/standards review does not retroactively verify the historical signature catalogue.
 
 ## Implementation status (2026-09-23)
 
-Items **1–2** and the shared SSID frame-role prerequisite are implemented. Coverage has five help pages reachable from every Scent Book page; Back preserves the page, and help does not affect discoveries, scanning or display idle policy. OUI inference requires a globally administered individual transmitter address. SSID rules require beacon/probe-response frames; payload identifiers and BLE matching remain independent. All 15 host suites and the ESP32 release build pass; host tests use address, undefined-behavior and leak checks. The 67 rules / 19 categories and persistent state formats are unchanged. Installed on the Hosyond on 2026-09-24; the application hash and saved-data preservation were verified, with a successful boot/radio smoke check. Physical UI/SD checks and controlled RF testing remain pending.
+Items **1–2** and the shared SSID frame-role prerequisite are implemented. Coverage has five help pages reachable from every Scent Book page; Back preserves the page, and help does not affect discoveries, scanning or display idle policy. OUI inference requires a globally administered individual transmitter address. SSID rules require beacon/probe-response frames; payload identifiers and BLE matching remain independent. All 15 host suites and the ESP32 release build pass; host tests use address, undefined-behavior and leak checks. The 67 rules / 19 categories and persistent state formats are unchanged. Installed on the Hosyond on 2026-09-24; the application hash and saved-data preservation were verified, with a successful boot/radio smoke check. This is the September installation record. Later hardware confirmations are tracked in [status](STATUS.md); controlled RF testing remains open.
 
 The baseline findings below describe the reviewed commit; the implemented sections note the current behavior. Candidate rules in items 3–8 remain research work.
 
@@ -49,7 +49,7 @@ Tests: the same synthetic SSID in a beacon and probe response matches; in a prob
 
 The original ESP32 supports 2.4 GHz 802.11b/g/n and Bluetooth including BLE. Hound's implementation uses passive BLE advertisements and selected Wi-Fi management frames; Classic Bluetooth inquiry and arbitrary radio interception are not current features. Hardware capability must not be confused with implemented reception. [Espressif datasheet v5.3][esp32]
 
-Implemented a **Coverage** entry reachable from the Scent Book, with a short multi-page explanation and Back control. Keep it separate from the 19 discovery categories: viewing help must not create a discovery or alter persistence. Research copy below; the shipped wording is split across five pages to fit both orientations:
+Implemented a **Coverage** entry reachable from the Scent Book, with a short multi-page explanation and Back control. Keep it separate from the discovery categories: viewing help must not create a discovery or alter persistence. Research copy below; the shipped wording is split across five pages to fit both orientations:
 
 - **What Hound hears:** “Hound listens for recognizable 2.4 GHz Wi-Fi and Bluetooth LE broadcasts. Nearby devices can be missed between scan windows.”
 - **What a clue means:** “A name or manufacturer clue does not prove a camera is recording, who owns it, or that someone is tracking you.”

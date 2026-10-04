@@ -13,7 +13,7 @@ Read the [documentation](https://surveillancehound.dx.pe/) or [try the Hound in 
 - [Try the Hound](https://surveillancehound.dx.pe/lab/), [getting started](https://surveillancehound.dx.pe/getting-started/) and [emulator guide](https://surveillancehound.dx.pe/simulator/)
 - [Controls](https://surveillancehound.dx.pe/controls/), [hound care](https://surveillancehound.dx.pe/hound-care/) and [appearance](https://surveillancehound.dx.pe/appearance/)
 - [Speaker volume and test](https://surveillancehound.dx.pe/HARDWARE/#speaker-test) — saved Off / Low / Medium / High levels
-- [Optional vibration motor](https://surveillancehound.dx.pe/vibration/) — settings, safe driver wiring and motor choices
+- [Optional vibration motor](https://surveillancehound.dx.pe/vibration/) — settings, driver wiring and the specified actuator
 - [Alerts and ignores](https://surveillancehound.dx.pe/alerts/), [Travel Watch](https://surveillancehound.dx.pe/tag-watch/) and [Follow Scent](https://surveillancehound.dx.pe/follow-scent/)
 - [Detection coverage](https://surveillancehound.dx.pe/DETECTIONS/), [storage](https://surveillancehound.dx.pe/storage/) and [privacy](https://surveillancehound.dx.pe/PRIVACY/)
 - [Build firmware](https://surveillancehound.dx.pe/BUILDING/), [run tests](https://surveillancehound.dx.pe/testing/) and [contribute](https://surveillancehound.dx.pe/CONTRIBUTING/)
@@ -69,7 +69,7 @@ See [Building](https://surveillancehound.dx.pe/BUILDING/) and [getting started](
 
 82 rules cover 21 categories. Hound listens for selected 2.4 GHz Wi-Fi management frames and legacy BLE advertisements; it does not associate, probe, advertise, inject or upload. Quiet scans are not an all-clear, and Travel Watch detects repeated nearby presence without proving movement.
 
-Initial display/SD checks and host regressions are documented. Controlled RF accuracy, durability/power tests, formal soak and release/license acceptance remain open. The [status page](https://surveillancehound.dx.pe/STATUS/) is the current summary; dated records preserve earlier evidence.
+The maintainer has confirmed 50 USB cold boots, display/four-corner touch, missing/full/interrupted SD checks, speaker playback and volume, and Scent Book, wardrobe, Snooze/Ignore, Follow Scent and Atmosphere on the Hosyond. Host and release CI checks pass. Controlled RF accuracy, further storage testing, power measurements, formal soak and final release/license acceptance remain open. See [current status](https://surveillancehound.dx.pe/STATUS/) for evidence and limits.
 
 ## License
 

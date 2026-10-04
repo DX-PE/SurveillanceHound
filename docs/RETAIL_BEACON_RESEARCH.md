@@ -60,14 +60,14 @@ The existing `Kind::Company` matcher interprets the first two manufacturer bytes
 
 ## Fit with the current receiver
 
-The code review found the following constraints:
+The October 2 code review found the following constraints. The later [signature expansion](signature-expansion.md) raises the category count to 21 and implements the informational no-reward policy; the raw-capture and product-evidence gaps below remain.
 
 | Source | Current behavior | Research consequence |
 |---|---|---|
 | `components/radio/radio.cpp` | Passive NimBLE discovery; rejects data over 31 bytes; alternates BLE and Wi-Fi windows | Establish that useful identifying data is in legacy advertisements. Scan-response-only names, connected traffic and extended advertising are not a supported fallback |
 | `components/sniffer_core/parsers.cpp` | Bounded AD parsing; retains one manufacturer block and one 16-bit service-data block; rejects duplicate blocks of those types | Record raw AD structure before assuming the current parsed observation is complete; include duplicate/malformed structures in later tests |
 | `components/sniffer_core/engine.cpp` | Company/prefix/protocol matchers already exist; generic iBeacon detection is separate | Vendor matching is small, but a product-specific parser depends on evidence |
-| Settings, game and collection paths | There are 19 persisted categories and independent alert, feeding and discovery paths | A low score alone is not a complete informational policy; prevent incidental rewards and Travel Watch enrollment explicitly |
+| Settings, game and collection paths | The reviewed baseline had 19 persisted categories and independent alert, feeding and discovery paths | A low score alone is not a complete informational policy; prevent incidental rewards and Travel Watch enrollment explicitly |
 
 Normal detection history and its exports are not a substitute for raw advertisement fixtures. A useful capture facility must be designed and tested; none is added by this document. Keep passive operation intact rather than enabling active scans to obtain additional fields. A phone-scanner result that combines advertisements and scan responses cannot by itself prove Hound will receive the same fields.
 

@@ -90,7 +90,7 @@ Run `python -m unittest discover -s tests/host -p test_flasher.py`, `node --test
 
 The outside-document imports use `pymdownx.snippets` with missing-file checks. They render their original source without maintaining a second copy. Relative links in an included source resolve from its wrapper page; use documentation-relative links or plain checkout paths accordingly. Do not include private backups or arbitrary local directories.
 
-Add every new page to `project.nav`. Use relative `.md` links inside the site so Zensical can generate the correct page URLs. Preserve existing anchors when possible. Place chronological measurements in Engineering records; keep current instructions and release status in the main guides.
+Add every new page to `project.nav`. Use relative `.md` links inside the site so Zensical can generate the correct page URLs. Preserve existing anchors when possible. Keep user instructions in the guides, confirmed hardware evidence in the hardware/status pages, and reproducible procedures in the test plan. Keep raw captures and private backup records outside the repository.
 
 Regenerate artwork after changing the underlying dog geometry:
 

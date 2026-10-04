@@ -9,7 +9,7 @@ Use a path without spaces. ESP-IDF's project path cannot contain spaces.
 git clone --branch v6.0.2 --depth 1 --recursive --shallow-submodules https://github.com/espressif/esp-idf.git "$HOME/esp/esp-idf-v6.0.2"
 "$HOME/esp/esp-idf-v6.0.2/install.sh" esp32
 . "$HOME/esp/esp-idf-v6.0.2/export.sh"
-cd /path/to/SurveillanceSniffer
+cd /path/to/SurveillanceHound
 idf.py build
 ```
 
@@ -52,56 +52,54 @@ python3 tools/check_static.py
 ruff check tools tests/host --select F
 ruff format --check tools tests/host
 find main components tools tests -type f \( -name '*.cpp' -o -name '*.hpp' \) -print0 | xargs -0 clang-format --dry-run --Werror
-cmake -S . -B build-analysis -G Ninja -DSNIFFER_HOST=ON -DSNIFFER_SANITIZE=OFF -DCMAKE_CXX_FLAGS=-fanalyzer
+CC=gcc-13 CXX=g++-13 cmake -S . -B build-analysis -G Ninja -DSNIFFER_HOST=ON -DSNIFFER_SANITIZE=OFF -DCMAKE_CXX_FLAGS=-fanalyzer
 cmake --build build-analysis
 ./build-host/fuzz_mutate 60
 ```
+
+The analyzer command uses GCC 13 to match host CI on Ubuntu 24.04; install that compiler separately if your host defaults to another version. The sanitizer-enabled host suite in [testing](testing.md) is a separate check.
 
 The SDK's ESP32 NimBLE header unconditionally enables host privacy helpers. In this exact version, compiling only the observer role leaves `ble_sm_alg_encrypt` unresolved; enabling Central with its default GATT client provides the SDK helper. The application only calls passive discovery. Peripheral and broadcaster roles are disabled; the application has no connection or GATT operation calls. `check_static.py` guards these boundaries. Do not claim absence of transmit-capable code inside the vendor SDK.
 
 ## Passive-scanner memory budget
 
-The default NimBLE MSYS-1, MSYS-2 and ACL data pools are limited to four blocks each because this application performs no connections, GATT requests or writes. Advertising reception keeps the SDK's eight advertising-event buffers and 30 high-priority event buffers; the Wi-Fi and raw-observation queue capacities are unchanged. Revisit these limits before adding any connecting role. When using an older generated `sdkconfig`, apply the new counts there or regenerate it from the checked-in defaults; IDF does not overwrite existing configuration choices automatically.
+Keep reception and storage bounded. The current design uses:
 
-The eight-entry storage queue carries small tagged payloads. Up to two separately reserved state snapshots cover saves/sleep, including a snapshot currently being persisted. A queued snapshot is immutable until the worker finishes; exhausted slots or a full queue return failure, and a failed enqueue releases its reservation. Queue payloads are statically checked as trivially copyable, with no heap-owned objects. Persisted NVS record formats, storage stack allocation and SD behavior are unchanged.
+- Four blocks each in NimBLE MSYS-1, MSYS-2 and ACL pools; eight advertising-event and 30 high-priority event buffers. The controller reserves one connection, its minimum. Revisit these settings before adding any connecting role.
+- A 16-entry raw queue, 128-identity classifier cache and 32 recent events. The classifier groups nine evidence kinds; exact/prefix forms of the same clue do not supply independent corroboration. `Detection` has a compile-time 80-byte ESP32 budget and is serialized field by field.
+- An eight-entry storage queue with small, trivially copyable tagged payloads. Two reserved snapshots cover settings/progress saves and sleep, including in-flight work. A queued snapshot remains immutable; exhausted slots or failed enqueue return failure for the UI to retry.
+- A 512-byte SD log stdio buffer and a five-second/ten-record flush-and-fsync policy. Startup history validation runs in bounded batches on the existing storage task. NVS and Eject requests run between batches; radio records are dropped and counted during **SD CHECK**.
 
-The ESP32 Bluetooth controller also reserves only one connection (its minimum), matching the host setting instead of retaining the controller default of three. The Central/GATT compatibility workaround described above remains enabled, and advertising/radio receive buffers retain their existing capacities. The SDK describes each controller connection reservation as 1 KB of DRAM.
+Older generated `sdkconfig` files keep their previous values: regenerate or explicitly update them when defaults change. Check current/minimum/largest internal heap, stack watermarks, queue drops and export peaks on the physical board. The current low-heap warning is below **80,000 bytes**; this is distinct from proving the minimum-heap release target throughout a run. See [hardware evidence](HARDWARE.md#acceptance-measurements).
 
-The 128-identity classifier cache stores nine independent evidence groups: exact/prefix SSID rules share a group, as do exact/prefix name rules. A zero sighting count marks an unused slot. This removes two unused evidence slots and redundant occupancy padding per identity, reducing the ESP32 Engine object from 29,072 to 26,000 bytes without reducing cache capacity or changing confidence rules. SD log stdio buffering is 512 bytes instead of 2,048; the FatFs sector cache and five-second/ten-record flush-and-fsync policy remain. These savings target SD-enabled heap headroom; current/minimum heap and export peaks still need measurement on the board. The 80,000-byte warning threshold remains unchanged.
+<span id="ignore-list-format-and-backup-memory"></span>
+<span id="category-expansion-saves"></span>
+<span id="saved-speaker-volume"></span>
+
+## Saved-state compatibility
+
+`components/storage/state_store.cpp` is the shared production NVS writer/loader. CRC-protected generation slots commit a complete state; newer state generations require their companion and appearance parts rather than silently dropping ignores or preferences. Record versions are independent of the overall state envelope:
+
+| Record | Current released format | Upgrade behavior |
+| --- | --- | --- |
+| State envelope | V5 | Migrates legacy whole-state and split-record saves; V5 requires appearance and companion records |
+| Settings | V5, 40 bytes | V4 expanded category masks; V5 adds saved volume in the former padding byte. Old sound on/off is retained, with Low when enabled |
+| Companion | V3, 1,096 bytes | Frozen V1/V2 readers preserve earlier 16/64-entry ignores, outfit and discoveries; V3 expands to 21 categories |
+| Appearance | V3, 12 bytes | Retains theme, scene, speech, panel and inversion; older versions receive 2/5/15-minute idle defaults |
+| Pet | 21 category counters | A frozen 19-category reader preserves older XP, meals, needs and counters |
+
+New category bits start enabled for a nonzero detector/alert mask; an explicit all-off mask stays off. Ignores use 64 compact nine-byte entries. The equipped outfit is shared across breeds. Older firmware cannot read the upgraded records: keep a private pre-update backup from the same board before a downgrade.
+
+The `storage_state` host target compiles the same writer/loader with immediate-write and buffered-commit NVS fakes. It checks invalid records, dirty legacy padding, migration and interrupted API writes. It does not simulate flash-page internals or replace physical power-cut testing.
+
+SD ignore backups use two authenticated 624-byte files. They neither replace authoritative NVS on normal boot nor expand live capacity. The worker can retain the newest deferred backup in one of the existing snapshots; no extra unbounded list is created. See [ignore format and recovery](IGNORE_STORAGE.md).
 
 ## Development artifacts
 
 ```sh
-SOURCE_DATE_EPOCH=1790035200 python3 tools/make_release.py --development --build build --output dist/0.1.0-dev
+SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python3 tools/make_release.py --development --build build --output dist/0.1.0-dev
 ```
 
-This packages application/bootloader/partition binaries, a flash command, SHA-256 checksums and SPDX source inventory, plus linked-archive/member hashes and SDK/runtime notices in `BINARY-EVIDENCE.zip`. The inventory identifies the SDK as a pinned package; it does not certify the transitive binary license audit. Packaging without `--development` remains blocked until the release acceptance record is approved. Nothing is pushed, published, or tagged.
+This packages application/bootloader/partition binaries, installation instructions, SHA-256 checksums and a source SPDX inventory, plus linked archive/member hashes and SDK/runtime notices in `BINARY-EVIDENCE.zip`. The inventory identifies the pinned SDK but does not certify its complete transitive license compatibility. Packaging without `--development` remains blocked until `docs/release-acceptance.json` is approved. The command does not push, publish or tag.
 
-The production NVS record writer/loader is isolated in `components/storage/state_store.cpp`; firmware and the host `storage_state` target compile the same implementation. The host target supplies a small NVS fake and exercises immediate writes (the pinned SDK's current behavior) as well as buffered commits. It checks complete-generation recovery at API boundaries; it does not simulate SDK flash-page internals. Persisted record layouts remain byte-for-byte compatible with the earlier firmware.
-
-Detection events are volatile C++ objects serialized to JSON field by field. Their aligned members are grouped to keep `Detection` at 80 bytes on ESP32 (a compile-time budget prevents padding regressions). This recovers 2,608 static DRAM bytes across the engine and UI compared with the first Samsung payload-ID build, retaining all 128 cache entries, 32 history entries and Samsung metadata. No persisted NVS structure changes. Reception buffers, stacks and the 80,000-byte warning threshold are unchanged.
-
-
-Idle display preferences use appearance record version 3, retaining the 12-byte record size. The loader explicitly migrates V1/V2 appearance records, ignores old padding and supplies 2/5/15-minute defaults. Other NVS record layouts are unchanged. The production persistence host tests cover legacy envelope CRCs, dirty padding, saved timeout round trips, invalid timeout/version rejection and interrupted saves. Older firmware that only understands appearance V2 cannot read a migrated V3 save: retain the pre-update NVS backup when downgrading.
-
-## Ignore list format and backup memory
-
-Companion V2 replaces 16 padded 16-byte ignores with 64 nine-byte entries (eight digest bytes plus category). Byte storage avoids unaligned 64-bit loads. Companion grows from 728 to 1,048 bytes; the five existing copies add 1,600 static bytes for the larger list. The frozen V1 loader validates and migrates all identities, discovery records and outfit state. Other persisted records and the partition table are unchanged. Older firmware cannot read Companion V2; retain the pre-update NVS backup for downgrades.
-
-SD backup serialization uses an explicit fixed 624-byte little-endian format with HMAC-SHA256 and alternating files. The worker keeps only a 32-byte change digest, never a second live ignore table; unchanged successful backups skip card I/O. No new task, heap-owned list, framebuffer or storage snapshot is introduced. The validated read primitive is available for development recovery; no boot-time import or user-facing restore control is provided. See [format and recovery constraints](IGNORE_STORAGE.md).
-
-SD history recovery is a portable incremental reader (`history_recovery.cpp`), shared with the host fault-injection target. It advances by a fixed work budget and retains reader/directory state on the existing storage task stack. Between batches the worker processes NVS and Eject, reusing one of the two snapshot slots for the newest deferred backup; replacing or cancelling it releases the old lease. There is no third saved-state copy or new stack allocation. Radio records during SD CHECK are not queued and are counted as dropped; normal card logging starts after validation. The 64-slot NVS and 624-byte SD backup formats are unchanged.
-
-## Category expansion saves
-
-The October 3 signature update appends WEARABLE and DULT_TAG without renumbering existing categories. Settings V4 and Companion V3 preserve old masks and records through frozen 19-category readers; all-off masks remain off. Pet grows by 8 bytes and Companion by 48 bytes across their existing bounded copies. Older firmware cannot load the upgraded saves. See [signature expansion](signature-expansion.md) for migration, quiet-beacon behavior and remaining hardware acceptance.
-
-## Saved speaker volume
-
-Settings V5 uses the remaining padding byte at offset 35 for Low/Medium/High.
-The record stays 40 bytes; Sound Off retains the existing mute boolean. V1–V4
-loads preserve mute state and explicitly set Low, ignoring historical padding.
-The split-record and whole-state legacy loaders both migrate before validation.
-Invalid current volume values are rejected. Host tests cover all four choices,
-older saves with dirty padding, and interrupted migration writes. Older firmware
-cannot load Settings V5; keep the private pre-update NVS backup for downgrades.
+For an existing device, distinguish a full installation from an application-only update and safely eject SD before resetting. Follow the generated `INSTALL.md` and [upgrade guide](flash.md#updating-an-existing-hound).
