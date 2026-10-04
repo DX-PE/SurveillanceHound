@@ -22,7 +22,15 @@ function setup() {
   }, doc, win);
   return {canvas, doc, win, actions, resolvers};
 }
-test('scaled coordinates, one contact, coalesced moves and ordered release', async () => {
+async function drain(resolvers) {
+  let count = 0;
+  while (resolvers.length) {
+    assert.ok(++count <= 34, 'A contact must not queue an unbounded path');
+    resolvers.shift()();
+    await Promise.resolve();
+  }
+}
+test('scaled coordinates, one contact, bounded moves and ordered release', async () => {
   const {canvas, actions, resolvers} = setup();
   canvas.fire('pointerdown');
   assert.deepEqual(actions[0], {action: 'touch_down', a: 120, b: 160});
@@ -30,15 +38,39 @@ test('scaled coordinates, one contact, coalesced moves and ordered release', asy
   canvas.fire('pointermove', {pointerId: 2, clientX: 200});
   canvas.fire('pointermove', {clientX: 80});
   for (let x = 81; x <= 180; ++x) canvas.fire('pointermove', {clientX: x});
-  assert.equal(actions.length, 2); // Slow renderer: 100 events are one pending position.
-  resolvers.shift()(); await Promise.resolve();
-  assert.deepEqual(actions.at(-1), {action: 'touch_move', a: 340, b: 160});
+  assert.equal(actions.length, 2); // Slow renderer: only one request in flight.
   canvas.fire('pointermove', {clientX: 190});
   canvas.fire('pointerup', {clientX: 200});
+  await drain(resolvers);
+  assert.ok(actions.length <= 35);
   assert.deepEqual(actions.at(-1), {action: 'touch_up', a: 380, b: 160});
   const length = actions.length;
-  resolvers.shift()(); await Promise.resolve();
+  canvas.fire('lostpointercapture'); await Promise.resolve();
   assert.equal(actions.length, length); // No stale move after release/capture loss.
+});
+test('a fast circle retains its intermediate points before release', async () => {
+  const {canvas, actions, resolvers} = setup();
+  const circle = [[120,45],[145,60],[155,85],[145,110],[120,125],[95,110],[85,85],[95,60],[120,45]];
+  canvas.fire('pointerdown', {clientX: circle[0][0], clientY: circle[0][1]});
+  for (const [clientX, clientY] of circle.slice(1)) canvas.fire('pointermove', {clientX, clientY});
+  canvas.fire('pointerup', {clientX: circle[0][0], clientY: circle[0][1]});
+  assert.equal(actions.length, 2);
+  await drain(resolvers);
+  assert.deepEqual(actions.filter(a => a.action === 'touch_move').map(({a,b}) => [a,b]), circle.slice(1).map(([x,y]) => [(x-10)*2,(y-20)*2]));
+  assert.equal(actions.at(-1).action, 'touch_up');
+});
+test('cancellation and a new contact discard a partially drained path', async () => {
+  for (const next of ['cancel', 'new']) {
+    const {canvas, win, actions, resolvers} = setup();
+    canvas.fire('pointerdown');
+    canvas.fire('pointermove', {clientX: 90});
+    canvas.fire('pointermove', {clientX: 100});
+    canvas.fire('pointerup', {clientX: 110});
+    if (next === 'cancel') win.fire('blur');
+    else canvas.fire('pointerdown', {clientX: 120});
+    await drain(resolvers);
+    assert.deepEqual(actions.map(a => a.action), ['touch_down','touch_move','touch_cancel', ...(next === 'new' ? ['touch_down'] : [])]);
+  }
 });
 test('outside release and pointer cancellation never become a clamped tap', () => {
   for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
