@@ -1,10 +1,14 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Features
 
-- **Six original dogs:** Corgi, Beagle, Shiba, Husky, Labrador and Dalmatian, with 33 animation frames each, naming, pet progress, touch reactions and level-up celebrations.
+!!! note "Development branch"
+    This checkout includes the unmerged pet-play experiment. The public alpha.2 release does not include it. See [pet-play testing](testing.md#pet-play-development-branch).
+
+- **Six original dogs:** Corgi, Beagle, Shiba, Husky, Labrador and Dalmatian, with 39 animation frames each, naming, pet progress, touch reactions and level-up celebrations.
 - **Landscape by default:** 480 × 320, with a 320 × 480 portrait layout and persistent rotation lock. Rotation is manual; the board has no orientation sensor.
 - **Bouncing hound screen saver:** selected dog and outfit follow a DVD-style diagonal bounce on black. Defaults: dim after 2 idle minutes, saver after 5, display/backlight off after 15. Each timeout supports Never or 1/2/5/10/15/30/60 minutes. Travel Watch always blocks screen-off. Touch/BOOT reset the idle timer; ordinary alerts briefly wake the display for up to 5 seconds, at most once every 30 seconds, without resetting that timer. Active following warnings stay visible. Sniffing/logging continue throughout.
 - **Start/Stop sniffing:** the home-screen button pauses reception and puts the hound to sleep with floating Zs. Start wakes the hound and resumes reception. Both button labels fit within the display.
+- **Play together (test branch):** fetch, five teachable tricks, and a lasting bond saved separately for each dog. A quiet-period camera-tree gag has its own toggle. Games improve mood and friendship without adding food, detector XP or radio sightings.
 - **Hound care:** fullness and mood decline between meals; hungry or sad dogs slow down and cry, then recover with happy hops after an earned snack.
 - **Snacks for all 21 categories:** the hound turns sideways, walks up, takes progressive bites and finishes happy. Reduced-animation mode is available.
 - **82 enabled rules:** Flock, Axon, glasses, skimmer modules, Raven, Apple Find My/AirTag, Tile, Samsung Tag, Google Tag, Drone, ALPR, Camera, Ring, iBeacon, Flipper, Pwnagotchi, Pineapple, deauth bursts possible evil twins, wearable recorders and DULT tags. Vendor, name and generic-service clues retain conservative confidence limits; see [detection coverage and limitations](DETECTIONS.md).

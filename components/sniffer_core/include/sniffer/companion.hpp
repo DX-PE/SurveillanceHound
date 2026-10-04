@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 #include "sniffer/core.hpp"
+#include "sniffer/play.hpp"
 #include <algorithm>
 #include <bit>
 #include <limits>
@@ -77,11 +78,19 @@ struct CompanionV2 {
     uint8_t equipped{}, unlocked{1};
 };
 static_assert(sizeof(CompanionV2) == 1048);
-struct Companion {
+struct CompanionV3 {
     uint32_t version{3};
     std::array<ScentEntry, category_count> scents{};
     IgnoreList ignored{};
     uint8_t equipped{}, unlocked{1};
+};
+static_assert(sizeof(CompanionV3) == 1096);
+struct Companion {
+    uint32_t version{4};
+    std::array<ScentEntry, category_count> scents{};
+    IgnoreList ignored{};
+    uint8_t equipped{}, unlocked{1};
+    std::array<PlayProgress, dog_count> play{};
     unsigned discoveries() const {
         unsigned n = 0;
         for (const auto &s : scents)
@@ -137,12 +146,15 @@ struct Companion {
     }
 };
 inline bool valid_companion(const Companion &c) {
-    if (c.version != 3 || c.equipped >= outfit_count || !(c.unlocked & 1) ||
+    if (c.version != 4 || c.equipped >= outfit_count || !(c.unlocked & 1) ||
         (c.unlocked >> outfit_count) || !(c.unlocked & (1U << c.equipped)))
         return false;
     for (const auto &s : c.scents)
         if (s.best_score > 100 || s.last_score > s.best_score || s.first_utc > 4102444799ULL ||
             s.last_utc > 4102444799ULL)
+            return false;
+    for (const auto &p : c.play)
+        if (!p.valid())
             return false;
     return valid_ignores(c.ignored);
 }
@@ -179,6 +191,19 @@ inline bool migrate_companion(const CompanionV2 &old, Companion &out) {
     out = next;
     return true;
 }
-static_assert(sizeof(Companion) == 1096);
+inline bool migrate_companion(const CompanionV3 &old, Companion &out) {
+    if (old.version != 3)
+        return false;
+    Companion next{};
+    next.scents = old.scents;
+    next.ignored = old.ignored;
+    next.equipped = old.equipped;
+    next.unlocked = old.unlocked;
+    if (!valid_companion(next))
+        return false;
+    out = next;
+    return true;
+}
+static_assert(sizeof(Companion) == 1152);
 
 } // namespace sniffer

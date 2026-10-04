@@ -51,6 +51,7 @@ void same_saved(const storage::State &a, const storage::State &b) {
     CHECK(a.pet.meals == b.pet.meals && a.pet.decay_ms == 0);
     CHECK(a.companion.equipped == b.companion.equipped);
     CHECK(a.companion.unlocked == b.companion.unlocked);
+    CHECK(a.companion.play == b.companion.play);
     CHECK(a.companion.ignored == b.companion.ignored);
     CHECK(a.companion.ignored[0].category == b.companion.ignored[0].category);
     CHECK(a.meal_key == b.meal_key);
@@ -149,6 +150,10 @@ int main() {
     changed.pet.decay_ms = 999999;
     changed.companion.unlock(changed.pet.xp);
     changed.companion.equipped = 4;
+    changed.companion.play[1].bond = 750;
+    changed.companion.play[1].fetches = 37;
+    changed.companion.play[1].training = {5, 4, 3, 2, 0};
+    changed.companion.play[1].quiet_tree = 0;
     changed.companion.ignored[0] = {5678, Category::FLIPPER};
     CHECK(changed.companion.ignore(9999, Category::AIRTAG));
     changed.appearance.inverted = true;
@@ -264,6 +269,60 @@ int main() {
         CHECK(storage::load(reloaded));
         same_saved(reloaded, migrated);
     }
+    // The released V3 companion layout must survive a power cut at every V4
+    // migration write. Preserve old settings/ignores and start only play at zero.
+    {
+        struct V3Envelope {
+            uint32_t version{1}, generation{}, crc{};
+            CompanionV3 value{};
+        } env{};
+        static_assert(sizeof(V3Envelope) == 1112);
+        std::memcpy(&env.generation, baseline.at("system").at("generation").data(), 4);
+        env.value.scents = original.companion.scents;
+        env.value.ignored = original.companion.ignored;
+        env.value.equipped = original.companion.equipped;
+        env.value.unlocked = original.companion.unlocked;
+        uint32_t crc = ~0U;
+        for (auto byte :
+             std::span(reinterpret_cast<const uint8_t *>(&env.value), sizeof(env.value))) {
+            crc ^= byte;
+            for (unsigned bit = 0; bit < 8; ++bit)
+                crc = (crc >> 1) ^ (0xedb88320U & -(crc & 1U));
+        }
+        env.crc = ~crc;
+        flash = baseline;
+        const auto *bytes = reinterpret_cast<const uint8_t *>(&env);
+        flash["hound_companion"][env.generation % 2 ? "slot1" : "slot0"] =
+            Bytes(bytes, bytes + sizeof(env));
+        const auto v3_flash = flash;
+        for (bool mode : {false, true}) {
+            buffered = mode;
+            for (unsigned boundary = 1; boundary <= 12; ++boundary) {
+                flash = v3_flash;
+                restart();
+                cut_after = boundary;
+                storage::State interrupted;
+                try {
+                    storage::load(interrupted);
+                } catch (const PowerCut &) {
+                }
+                restart();
+                storage::State recovered;
+                CHECK(storage::load(recovered));
+                same_saved(recovered, original);
+                CHECK(recovered.companion.version == 4);
+                for (const auto &play : recovered.companion.play)
+                    CHECK(play == PlayProgress{});
+                recovered.companion.play[0].bond = 99;
+                recovered.companion.play[0].training = {3, 1, 0, 0, 0};
+                CHECK(storage::detail::persist(recovered));
+                restart();
+                storage::State replayed;
+                CHECK(storage::load(replayed));
+                same_saved(replayed, recovered);
+            }
+        }
+    }
     // Frozen 728-byte V1 companion records migrate all 16 ignores, preserving
     // hashes/categories/outfit/scents. A power cut at every migration write must
     // leave the old or new complete generation loadable.
@@ -317,7 +376,7 @@ int main() {
             storage::State recovered;
             CHECK(storage::load(recovered));
             same_saved(recovered, expected);
-            CHECK(recovered.companion.version == 3 && recovered.companion.ignored_count() == 16);
+            CHECK(recovered.companion.version == 4 && recovered.companion.ignored_count() == 16);
             CHECK(recovered.companion.scents[0].observations == 33);
             for (unsigned i = 16; i < ignore_capacity; ++i)
                 CHECK(recovered.companion.ignore(1000 + i, Category::AIRTAG));
@@ -357,7 +416,7 @@ int main() {
         CHECK(storage::load(recovered));
         CHECK(recovered.meal_key == record.meal_key && recovered.pet.xp == record.pet.xp);
         CHECK(recovered.settings.name == record.settings.name);
-        CHECK(recovered.companion.version == 3 && !recovered.companion.ignored_count());
+        CHECK(recovered.companion.version == 4 && !recovered.companion.ignored_count());
         restart();
         storage::State reloaded;
         CHECK(storage::load(reloaded));
@@ -549,7 +608,7 @@ int main() {
                 storage::State loaded;
                 CHECK(storage::load(loaded));
                 CHECK(loaded.settings.version == 5 && loaded.settings.volume == 1 &&
-                      loaded.companion.version == 3);
+                      loaded.companion.version == 4);
                 constexpr uint32_t extra = 3U << legacy_category_count;
                 CHECK(loaded.settings.enabled_categories ==
                       (config.settings.enabled_categories | (all_off ? 0 : extra)));

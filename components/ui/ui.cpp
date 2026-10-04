@@ -54,6 +54,8 @@ class Canvas {
     std::span<uint16_t> pixels;
     uint8_t theme{};
     bool red_warning{};
+    int pose_x{}, pose_y{}, pose_size{}, pose_turn{};
+    bool pose_mirror{};
     uint16_t color(uint16_t value) const {
         if (red_warning) {
             if (value == bg)
@@ -78,6 +80,19 @@ class Canvas {
         return value;
     }
     void rect(int x, int y, int w, int h, uint16_t c) {
+        if (pose_size) {
+            int dx = x - pose_x, dy = y - pose_y;
+            if (pose_mirror)
+                dx = pose_size - dx - w;
+            for (int i = 0; i < pose_turn; ++i) {
+                const int nx = pose_size - dy - h;
+                dy = dx;
+                dx = nx;
+                std::swap(w, h);
+            }
+            x = pose_x + dx;
+            y = pose_y + dy;
+        }
         c = color(c);
         int bottom = std::min({y + h, tile + rows, height}), right = std::min(width, x + w);
         for (int yy = std::max(y, tile); yy < bottom; ++yy)
@@ -164,9 +179,15 @@ class Canvas {
     }
     void dog(int x, int y, int character, int frame, int outfit, int scale = 2) {
         sprite(x, y, character, frame, scale, outfit);
-        const bool side = frame >= assets::side_walk;
+        const bool side = frame >= assets::side_walk && frame < assets::sit;
         int bob = (frame < 17 || frame >= 22) && frame % 2 ? 1 : 0;
-        int face = side ? (frame >= assets::side_eat ? 31 : 28 - (frame - assets::side_walk) % 2)
+        if (frame >= assets::sit)
+            bob = (frame - assets::sit) % 2;
+        if (frame >= assets::side_pee && frame < assets::sit)
+            bob = 0;
+        int face = side ? (frame >= assets::side_pee   ? 28
+                           : frame >= assets::side_eat ? 31
+                                                       : 28 - (frame - assets::side_walk) % 2)
                         : 27 - bob + (frame >= 8 && frame <= 10 ? 3 : 0);
         if (frame == 20 || frame == 21)
             face += 2 + frame - 20;
@@ -194,6 +215,38 @@ class Canvas {
                 part(17, face - 4, 8, 2, mint);
                 part(36, face - 4, 8, 2, mint);
             }
+        }
+    }
+    void posed_dog(int x, int y, int character, int frame, int outfit, bool mirror = false,
+                   int turn = 0) {
+        Canvas posed = *this;
+        posed.pose_x = x;
+        posed.pose_y = y;
+        posed.pose_size = 128;
+        posed.pose_mirror = mirror;
+        posed.pose_turn = turn;
+        posed.dog(x, y, character, frame, outfit);
+    }
+    void ball(int x, int y) {
+        rect(x + 2, y, 8, 12, mint);
+        rect(x, y + 2, 12, 8, mint);
+        line(x + 3, y + 1, x + 8, y + 10, ink);
+    }
+    void camera_tree(int x, int ground) {
+        rect(x - 5, ground - 114, 10, 114, muted);
+        rect(x - 2, ground - 112, 3, 110, ink);
+        rect(x - 19, ground - 4, 38, 4, muted);
+        // Seven cameras on branching brackets form the tree's crown.
+        for (int i = 0; i < 7; ++i) {
+            const int side = i % 2 ? 1 : -1;
+            const int cy = ground - 110 + (i / 2) * 23;
+            const int cx = x + side * (i == 6 ? 15 : 24);
+            line(x, cy + 12, cx, cy + 5, muted);
+            rect(cx - 12, cy - 3, 24, 12, ink);
+            rect(cx - 10, cy - 1, 18, 8, muted);
+            rect(cx + (side > 0 ? 8 : -12), cy, 5, 6, mint);
+            rect(cx - 7, cy + 1, 3, 2, pink);
+            rect(cx - 14, cy - 5, 28, 3, ink);
         }
     }
     void food(int x, int y, Category category, int bites = 0) {
@@ -397,16 +450,25 @@ struct Layout {
 void button(Canvas &c, Rect r, std::string_view label, bool active = false) {
     c.button(r.x, r.y, r.w, label, active, r.h);
 }
-const char *titles[] = {
-    "HELLO, HOUND",   "CALIBRATE TOUCH",    "PICK YOUR PARTNER",  "NAME YOUR HOUND",
-    "YOUR PRIVACY",   "SURVEILLANCE HOUND", "FIELD NOTES",        "DETECTORS",
-    "SETTINGS",       "DIAGNOSTICS",        "EVIDENCE DETAILS",   "RESEARCH LOGGING",
-    "RESET PROGRESS", "ALERT TYPES",        "SET UTC TIME",       "BATTERY SETUP",
-    "CLEAR LOGS",     "SELF TEST",          "SCENT BOOK",         "SCENT CARD",
-    "WARDROBE",       "QUIET ALERTS",       "IGNORED SCENTS",     "FOLLOW SCENT",
-    "ATMOSPHERE",     "DISPLAY OPTIONS",    "TAG WATCH",          "WATCH PROGRESS",
-    "SCREEN SAVER",   "IGNORE BACKUP",      "DETECTION COVERAGE", "SOUND AND VIBRATION"};
-static_assert(std::size(titles) == size_t(Screen::Feedback) + 1);
+const char *titles[] = {"HELLO, HOUND",       "CALIBRATE TOUCH",
+                        "PICK YOUR PARTNER",  "NAME YOUR HOUND",
+                        "YOUR PRIVACY",       "SURVEILLANCE HOUND",
+                        "FIELD NOTES",        "DETECTORS",
+                        "SETTINGS",           "DIAGNOSTICS",
+                        "EVIDENCE DETAILS",   "RESEARCH LOGGING",
+                        "RESET PROGRESS",     "ALERT TYPES",
+                        "SET UTC TIME",       "BATTERY SETUP",
+                        "CLEAR LOGS",         "SELF TEST",
+                        "SCENT BOOK",         "SCENT CARD",
+                        "WARDROBE",           "QUIET ALERTS",
+                        "IGNORED SCENTS",     "FOLLOW SCENT",
+                        "ATMOSPHERE",         "DISPLAY OPTIONS",
+                        "TAG WATCH",          "WATCH PROGRESS",
+                        "SCREEN SAVER",       "IGNORE BACKUP",
+                        "DETECTION COVERAGE", "SOUND AND VIBRATION",
+                        "PLAY TOGETHER",      "FETCH",
+                        "TRICK SCHOOL"};
+static_assert(std::size(titles) == size_t(Screen::Tricks) + 1);
 } // namespace
 const char *View::ignore_backup_message() const {
     if (demo)
@@ -651,9 +713,81 @@ void View::open_actions(const Detection &d) {
     notice[0] = 0;
     screen = Screen::AlertActions;
 }
+void View::cancel_play() {
+    play.activity = PlayActivity::None;
+    play.quiet_since = now;
+}
+bool View::start_play(PlayActivity activity, unsigned trick, int target) {
+    if (play.activity != PlayActivity::None || watch_warning() || alert_until > now ||
+        (activity == PlayActivity::Trick && !play_progress().available(trick)))
+        return false;
+    play.activity = activity;
+    play.started = now;
+    play.dog = settings.character;
+    play.demo = demo;
+    play.trick = uint8_t(trick);
+    play.target = std::clamp(target, 145, width() - 32);
+    play.keeps_ball = play_progress().fetches % 4 == 3;
+    return true;
+}
+void View::tick_play() {
+    const bool idle = display_mode == DisplayMode::Saver || display_mode == DisplayMode::Off;
+    const bool urgent = watch_warning() || alert_until > now;
+    if (urgent && play_screen())
+        screen = Screen::Home;
+    if (play.activity != PlayActivity::None) {
+        const bool wrong_screen = play.activity == PlayActivity::CameraTree ? screen != Screen::Home
+                                  : play.activity == PlayActivity::Fetch ? screen != Screen::Fetch
+                                                                         : screen != Screen::Tricks;
+        if (urgent || idle || wrong_screen || settings.character != play.dog || demo != play.demo ||
+            (play.activity == PlayActivity::CameraTree &&
+             (!listening() || !play_progress().quiet_tree))) {
+            cancel_play();
+            return;
+        }
+        if (play.elapsed(now) >= play.duration()) {
+            const auto activity = play.activity;
+            cancel_play();
+            if (activity != PlayActivity::CameraTree) {
+                auto &p = play_progress();
+                bool changed = false;
+                if (activity == PlayActivity::Fetch && p.fetches != UINT16_MAX) {
+                    ++p.fetches;
+                    changed = true;
+                } else if (activity == PlayActivity::Trick && p.training[play.trick] < 5) {
+                    ++p.training[play.trick];
+                    changed = true;
+                }
+                if (now >= play.reward_after) {
+                    p.befriend(activity == PlayActivity::Fetch ? 8 : 6);
+                    if (demo)
+                        preview_mood = std::min<unsigned>(100, preview_mood + 5);
+                    else
+                        pet.mood = std::min<unsigned>(100, pet.mood + 5);
+                    play.reward_after = now + 15000;
+                    changed = true;
+                }
+                if (!demo && changed)
+                    requests |= Save;
+                happy_until = now + 2500;
+            }
+        }
+        return;
+    }
+    const auto quiet = std::max(play.quiet_since, last_activity);
+    if (screen == Screen::Home && settings.onboarded && listening() && !idle && !urgent &&
+        play_progress().quiet_tree && now >= quiet && now - quiet >= 90000 &&
+        now >= play.tree_after && now >= meal_until && now >= celebration_until &&
+        now >= happy_until && now >= unlock_until && now >= level_until) {
+        if (start_play(PlayActivity::CameraTree))
+            play.tree_after = now + 600000;
+    }
+}
 void View::reset_progress() {
     auto &c = collection();
     c.scents = {};
+    c.play = {};
+    play = {};
     c.equipped = 0;
     c.unlocked = 1;
     if (demo) {
@@ -704,6 +838,9 @@ void View::event(const Detection &d) {
     recent[0] = d;
     recent_count = std::min(recent_count + 1, recent.size());
     if (alert_allowed(d)) {
+        cancel_play();
+        if (play_screen())
+            screen = Screen::Home;
         wake_for_alert();
         alert_detection = d;
         alert_until = now + 5000;
@@ -721,6 +858,9 @@ void View::event(const Detection &d) {
             alert_until = 0;
     }
     if (d.meal) {
+        if (play.activity == PlayActivity::CameraTree)
+            cancel_play();
+        play.quiet_since = now;
         meal_category = d.category;
         meal_until = now + meal_duration;
         celebration_until = meal_until + 2500;
@@ -756,6 +896,7 @@ void View::rotate() {
 void View::next() {
     if (wake_display())
         return;
+    cancel_play();
     screen = screen == Screen::Home        ? Screen::Log
              : screen == Screen::Log       ? Screen::Detectors
              : screen == Screen::Detectors ? Screen::Settings
@@ -770,6 +911,38 @@ void View::tap(int x, int y) {
         return;
     if (wake_display())
         return;
+    play.quiet_since = now;
+    if (play.activity == PlayActivity::CameraTree)
+        cancel_play();
+    if (play_screen()) {
+        if (l.more().has(x, y)) {
+            cancel_play();
+            screen = screen == Screen::Play ? Screen::Home : Screen::Play;
+            return;
+        }
+        if (screen == Screen::Play) {
+            if (Rect{16, 117, l.w - 32, 32}.has(x, y))
+                screen = Screen::Fetch;
+            if (Rect{16, 157, l.w - 32, 32}.has(x, y))
+                screen = Screen::Tricks;
+            if (Rect{16, 197, l.w - 32, 32}.has(x, y)) {
+                play_progress().quiet_tree ^= 1;
+                if (!demo)
+                    requests |= Save;
+            }
+        } else if (screen == Screen::Fetch && y >= 70 && y < l.h - 90) {
+            start_play(PlayActivity::Fetch, 0, x);
+        } else if (screen == Screen::Tricks) {
+            for (unsigned i = 0; i < trick_count; ++i)
+                if (Rect{12, 66 + int(i) * 32, l.w - 24, 29}.has(x, y))
+                    start_play(PlayActivity::Trick, i);
+        }
+        return;
+    }
+    if (screen == Screen::Home && Rect{l.portrait ? 238 : 222, 74, 64, 17}.has(x, y)) {
+        screen = Screen::Play;
+        return;
+    }
     if (y < 26 && x < 174 && watch_warning()) {
         open_tag_watch();
         return;
@@ -1232,6 +1405,12 @@ void View::tap(int x, int y) {
                 preview_mood = std::min<int>(100, preview_mood + 2);
             else
                 pet.stroke();
+            if (now >= play.pet_after) {
+                play_progress().befriend(2);
+                play.pet_after = now + 30000;
+                if (!demo)
+                    requests |= Save;
+            }
             happy_until = now + 2500;
         }
     } else if (screen == Screen::Log) {
@@ -1345,7 +1524,7 @@ void View::tap(int x, int y) {
                 screen = Screen::Appearance;
                 break;
             case 2:
-                screen = Screen::ScentBook;
+                screen = Screen::Play;
                 break;
             case 3:
                 screen = Screen::Ignored;
@@ -1472,6 +1651,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
     if (tile_y < 0 || tile_y >= l.h || pixels.size() != size_t(l.w * tile_rows()))
         return;
     if (tile_y == 0) {
+        tick_play();
         frame_presented = true;
         home_alert_shown = false;
         displayed_identity = 0;
@@ -1590,13 +1770,114 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         button(c, l.confirm(true), "ENABLE");
         break;
     case Screen::ResetWarning:
-        c.wrap(
-            16, 94,
-            "Reset XP, meals, Scent Book and outfits? Observation logs and ignored devices remain.",
-            l.portrait ? 24 : 37);
+        c.wrap(16, 94,
+               "Reset XP, meals, Scent Book, outfits, bond and tricks? Logs and ignored devices "
+               "remain.",
+               l.portrait ? 24 : 37);
         button(c, l.confirm(false), "CANCEL");
         button(c, l.confirm(true), "RESET");
         break;
+    case Screen::Play: {
+        const auto &p = play_progress();
+        std::snprintf(text, sizeof(text), "%s / %s", settings.name.data(), p.friendship());
+        c.text(16, 72, text, mint, 1);
+        c.rect(16, 89, l.w - 32, 7, grid);
+        c.rect(16, 89, (l.w - 32) * p.bond / 1000, 7, pink);
+        std::snprintf(text, sizeof(text), "BOND %u / 1000   FETCHES %u", p.bond, p.fetches);
+        c.text(16, 102, text, muted, 1);
+        button(c, {16, 117, l.w - 32, 32}, "PLAY FETCH");
+        button(c, {16, 157, l.w - 32, 32}, "TEACH TRICKS");
+        button(c, {16, 197, l.w - 32, 32}, p.quiet_tree ? "CAMERA TREE: ON" : "CAMERA TREE: OFF",
+               p.quiet_tree);
+        button(c, l.more(), "BACK TO PATROL");
+        c.text(16, l.h - 30, "PLAY BUILDS BOND / SCENTS FEED YOUR HOUND", muted, 1);
+        break;
+    }
+    case Screen::Fetch:
+    case Screen::Tricks: {
+        const bool fetching = screen == Screen::Fetch;
+        const bool active = play.activity != PlayActivity::None;
+        const int ground = l.h - 108, y = ground - 124;
+        if (!fetching && !active) {
+            for (unsigned i = 0; i < trick_count; ++i) {
+                const auto &p = play_progress();
+                if (p.available(i))
+                    std::snprintf(text, sizeof(text), "%s / %u OF 5%s", trick_names[i],
+                                  p.training[i], p.training[i] == 5 ? " MASTERED" : "");
+                else
+                    std::snprintf(text, sizeof(text), "%s / LEARN %s FIRST", trick_names[i],
+                                  trick_names[i - 1]);
+                button(c, {12, 66 + int(i) * 32, l.w - 24, 29}, text, p.available(i));
+            }
+        } else {
+            c.box(12, 66, l.w - 24, l.h - 163, grid);
+            c.line(16, ground, l.w - 16, ground, mint);
+            const auto t = play.elapsed(now);
+            const int frame = settings.reduced_animation ? 0 : int(t / 140) % 4;
+            int x = 24;
+            const char *caption =
+                happy_until > now ? "GOOD FETCH! THROW ANOTHER?" : "TAP THE FIELD TO THROW A BALL";
+            if (fetching && active) {
+                const int goal = play.target - 116;
+                const int journey = play.keeps_ball && t >= 4000 ? 100
+                                    : t < 1000                   ? 0
+                                    : t < 2800                   ? int((t - 1000) * 100 / 1800)
+                                    : t < 4000                   ? 100
+                                    : t < 6200 ? 100 - int((t - 4000) * 100 / 2200)
+                                               : 0;
+                x += (goal - 24) * (settings.reduced_animation ? (t < 4000 ? 100 : 0) : journey) /
+                     100;
+                const bool returning = t >= 4000 && !play.keeps_ball;
+                c.posed_dog(x, y, settings.character, assets::side_walk + frame,
+                            collection().equipped, returning);
+                int bx = play.target, by = ground - 12;
+                if (t < 1000 && !settings.reduced_animation) {
+                    const int a = int(t);
+                    bx = 30 + (play.target - 30) * a / 1000;
+                    by -= a * (1000 - a) / 5000;
+                } else if (t >= 2800) {
+                    bx = returning ? x + 2 : x + 112;
+                    by = y + 67;
+                }
+                c.ball(bx, by);
+                caption = t < 2800          ? "GO GET IT!"
+                          : t < 4000        ? "FOUND IT!"
+                          : play.keeps_ball ? "MINE. JUST ONE MORE SECOND."
+                                            : "SPECIAL DELIVERY FOR YOU.";
+            } else if (!fetching && active) {
+                x = (l.w - 128) / 2;
+                int f = assets::sit, turn = 0;
+                bool mirror = false;
+                if (play.trick == 1)
+                    f = assets::shake + (settings.reduced_animation ? 0 : int(t / 300) % 2);
+                if (play.trick == 2) {
+                    f = assets::side_walk + frame;
+                    mirror = !settings.reduced_animation && t % 1200 >= 600;
+                }
+                if (play.trick == 3) {
+                    f = 0;
+                    turn = settings.reduced_animation ? 1 : int(t / 450) % 4;
+                }
+                if (play.trick == 4) {
+                    f = 3;
+                    turn = 1;
+                }
+                c.posed_dog(x, y, settings.character, f, collection().equipped, mirror, turn);
+                caption = trick_names[play.trick];
+            } else
+                c.dog(x, y, settings.character, happy_until > now ? 22 : assets::sit,
+                      collection().equipped);
+            c.text(20, ground + 10, caption, mint, 1);
+        }
+        button(c, l.more(), active ? "STOP PLAYING" : "BACK TO PLAY");
+        c.text(16, l.h - 38,
+               listening() ? "NOSE STILL ON / ALERTS INTERRUPT PLAY" : "SNIFFING PAUSED", muted, 1);
+        c.text(16, l.h - 22,
+               now < play.reward_after ? "BOND RECHARGING / PRACTICE STILL COUNTS"
+                                       : "PRACTICE 3 TIMES TO UNLOCK NEXT TRICK",
+               muted, 1);
+        break;
+    }
     case Screen::Home: {
         button(c, l.home_book(), "BOOK");
         if (follow.active && !l.portrait)
@@ -1682,8 +1963,10 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                 c.rect(x, horizon + 18, 12, 2, grid);
         }
         c.rect(20, 72, stage_w - 16, 21, panel);
-        std::snprintf(text, sizeof(text), "%s / LV %u / OUTFIT", settings.name.data(), pet.level());
+        std::snprintf(text, sizeof(text), "%s / LV %u", settings.name.data(), pet.level());
         c.text(24, 78, text, mint, 1);
+        c.box(stage_w - 58, 74, 64, 17, mint);
+        c.text(stage_w - 40, 79, "PLAY", mint, 1);
         const auto snack = snack_pose();
         int frame = settings.reduced_animation ? 0 : int(now / 250) % 4;
         const char *state = "ON PATROL", *line = "ALL QUIET. GOOD COMPANY.";
@@ -1725,7 +2008,10 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             const char *reactions[] = {"EAR SCRITCHES!", "THAT IS THE SPOT.", "ONE MORE, PLEASE.",
                                        "TAIL WAGS FOR YOU."};
             state = "GOOD HOUND";
-            line = reactions[pets % 4];
+            line = play_progress().bond >= 700   ? "MY FAVORITE HUMAN. ALWAYS."
+                   : play_progress().bond >= 350 ? "BEST BUDDIES. BOOP!"
+                   : play_progress().bond >= 150 ? "YOU AND ME. GOOD TEAM."
+                                                 : reactions[pets % 4];
         } else if (needs_care()) {
             frame = 20 + int(now / 1400) % 2;
             state = fullness() <= Pet::low_needs ? "HUNGRY" : "LOW SPIRITS";
@@ -1762,7 +2048,40 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             dog_x += (food_x - 124 - dog_x) * snack.approach / 100;
         if (snack.phase != SnackPhase::None && snack.phase != SnackPhase::Happy)
             c.food(food_x, food_y, meal_category, snack.bites);
-        c.dog(dog_x, dog_y, settings.character, frame, collection().equipped);
+        if (play.activity == PlayActivity::CameraTree) {
+            const auto t = play.elapsed(now);
+            const int tree_x = stage_w - 32, ground = dog_y + 120;
+            c.camera_tree(tree_x, ground);
+            const int start_x = 24, stop_x = tree_x - 150;
+            int progress = t < 2400   ? int(t * 100 / 2400)
+                           : t < 7400 ? 100
+                                      : 100 - int((t - 7400) * 100 / 2600);
+            if (settings.reduced_animation)
+                progress = 100;
+            dog_x = start_x + (stop_x - start_x) * progress / 100;
+            const bool peeing = t >= 2400 && t < 7400;
+            const int f =
+                peeing ? assets::side_pee + (settings.reduced_animation ? 0 : int(t / 400) % 2)
+                       : assets::side_walk + (settings.reduced_animation ? 0 : int(t / 140) % 4);
+            c.posed_dog(dog_x, dog_y, settings.character, f, collection().equipped, t >= 2400);
+            if (peeing) {
+                for (int i = 0; i < 9; ++i) {
+                    if (!settings.reduced_animation && (i + int(t / 150)) % 3 == 0)
+                        continue;
+                    c.rect(dog_x + 99 + i * 5, dog_y + 96 + (i * i) / 4, 4, 3, 0xFFE0);
+                }
+            }
+            state = "POTTY BREAK";
+            line = "YOUR FOOTAGE. MY REVIEW.";
+        } else
+            c.dog(dog_x, dog_y, settings.character, frame, collection().equipped);
+        if (happy_until > now && play_progress().bond >= 50) {
+            c.text(dog_x + 113, dog_y + 10, "!", pink, 2);
+            c.rect(dog_x + 9, dog_y + 8, 4, 4, pink);
+            c.rect(dog_x + 15, dog_y + 8, 4, 4, pink);
+            c.rect(dog_x + 11, dog_y + 12, 6, 4, pink);
+            c.rect(dog_x + 13, dog_y + 16, 2, 2, pink);
+        }
         if (paused)
             for (int i = 0; i < 3; ++i) {
                 int drift = settings.reduced_animation ? 0 : int(now / 250) % 12;
@@ -1774,7 +2093,8 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             c.rect(food_x + 3, food_y + 26 + bounce * 3, 3, 3, crumbs);
             c.rect(food_x + 12, food_y + 29 + bounce * 2, 2, 2, crumbs);
         }
-        if (speaking() && !(l.portrait && follow.active)) {
+        if ((speaking() || (look().speech && play.activity == PlayActivity::CameraTree)) &&
+            !(l.portrait && follow.active)) {
             int by = 64 + stage_h - 23;
             c.box(20, by, stage_w - 16, 17, mint);
             c.rect(49, by - 4, 6, 5, mint);
@@ -2356,7 +2676,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             const char *label = "";
             if (settings_page == 0) {
                 const char *labels[] = {
-                    "DOG WARDROBE", "ATMOSPHERE", "SCENT BOOK", "IGNORED SCENTS",
+                    "DOG WARDROBE", "ATMOSPHERE", "PLAY TOGETHER", "IGNORED SCENTS",
                     snoozed_until() > now ? "RESUME ALERTS" : "SNOOZE ALERTS: 15 MIN"};
                 label = labels[i];
             } else if (settings_page == 1) {

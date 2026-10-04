@@ -107,6 +107,42 @@ try {
   await step('frame', 0, 0, 2500);
   await step('idle_test', 0);
   await step('frame', 0, 0, 1500);
+  // New play controls use identical timers, rewards and pixels in both runtimes.
+  await step('reset');
+  assert.equal((await step('tap', 245, 82)).screen, 'Play together');
+  await step('tap', 40, 130);
+  assert.equal((await step('tap', 380, 140)).play_activity, 1);
+  for (const delta of [750, 1500, 1000, 1500, 2000]) await step('frame', 0, 0, delta);
+  const fetched = await step();
+  assert.equal(fetched.fetches, 1);
+  assert.equal(fetched.bond, 8);
+  assert.equal(fetched.events, 0);
+  assert.equal(fetched.preview_xp, 0);
+  await step('tap', 380, 140);
+  assert.equal((await step('inject', 0, 66)).play_activity, 0);
+  assert.equal((await step()).screen, 'Pet');
+  for (let breed = 0; breed < 6; ++breed) {
+    await step('reset');
+    await step('screen', 2);
+    await step('tap', 20 + breed % 3 * 152, 80 + Math.floor(breed / 3) * 98);
+    assert.equal((await step('play_test', 0)).play_activity, 3);
+    for (const delta of [1200, 2400, 3000, 2400]) await step('frame', 0, 0, delta);
+    await step('screen', 32);
+    await step('play_test', 2);
+    for (let trick = 0; trick < 5; ++trick) {
+      assert.equal((await step('tap', 40, 75 + trick * 32)).play_activity, 2);
+      for (const delta of [500, 500, 750, 2500]) await step('frame', 0, 0, delta);
+    }
+  }
+  await step('screen', 8);
+  await step('tap', 30, 250);
+  await step('tap', 30, 76);
+  await step('rotate');
+  for (const screen of [32,33,34]) await step('screen', screen);
+  await step('play_test', 2);
+  await step('tap', 40, 171);
+  for (let i = 0; i < 6; ++i) await step('frame', 0, 0, 550);
+  await step('reset');
   await independent.ccall('hound_step', 'number', ['string','number','number','number'], ['frame',0,0,1000], {async:true});
   const fresh = JSON.parse(independent.UTF8ToString(independent._hound_state()));
   assert.equal(fresh.events, 0);
@@ -116,7 +152,7 @@ try {
   await step('onboard');
   assert.equal((await step()).onboarded, false);
   assert.equal((await step('reset')).onboarded, true);
-  console.log(`${frames} native/Wasm frames and states match; pause, meals, Ignore, Watch, idle, dogs, orientation and session isolation passed.`);
+  console.log(`${frames} native/Wasm frames and states match; pause, meals, Ignore, Watch, idle, dogs, orientation, pet play and session isolation passed.`);
 } finally {
   native.stdin.end();
   const [code, signal] = await once(native, 'close');

@@ -5,6 +5,8 @@ An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Blue
 
 ![Surveillance Hound firmware UI](docs/ui-preview.png)
 
+> **Development branch:** `codex/pet-play` adds fetch, trick school, per-dog bonding and a quiet-period camera-tree gag. This experiment is for one development board and has not been merged into the public release.
+
 ## Documentation
 
 Read the [documentation](https://surveillancehound.dx.pe/) or [try the Hound in your browser](https://surveillancehound.dx.pe/lab/). The site uses **Zensical**, Hound's Midnight colors and original pixel art.

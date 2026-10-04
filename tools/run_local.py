@@ -119,6 +119,7 @@ def serve(executable, port):
                     "signal",
                     "tag_watch_test",
                     "pet_care",
+                    "play_test",
                     "idle_test",
                     "boot",
                     "reset",

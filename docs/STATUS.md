@@ -17,7 +17,7 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 
 | Area | Implemented | Still to validate |
 | --- | --- | --- |
-| Hound and display | Six dogs; 33 frames each; care, outfits, compact alerts, landscapes, portrait, themes and saver | Formal readability, touch and accessibility checks across board revisions |
+| Hound and display | Six dogs; 39 frames each; care, outfits, compact alerts, landscapes, portrait, themes and saver | Formal readability, touch and accessibility checks across board revisions |
 | Detection | 82 rules / 21 categories; bounded confidence, frame-role/OUI guards and Coverage help | Controlled product captures, false positives, capture loss and independent passive RF verification |
 | Tag identity | Supported Samsung broadcast identity/state; selected-card Ignore fix; 64 saved ignores | Long-run recognition through ID rotation; AirTag rotation continuity is not implemented |
 | Travel Watch | Ten-minute repeated-presence heuristic, progress and red warning; trigger seen on Hosyond | Controlled moving/stationary tests; no GPS or confirmed movement |

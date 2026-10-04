@@ -98,6 +98,7 @@ template <class T> [[gnu::noinline]] bool read_old_companion(uint32_t gen, Compa
         if (b.version != 4 && b.version != 5)
             return false;
         if (!read_part("hound_companion", gen, loaded.companion) &&
+            !read_old_companion<CompanionV3>(gen, loaded.companion) &&
             !read_old_companion<CompanionV2>(gen, loaded.companion) &&
             !read_old_companion<CompanionV1>(gen, loaded.companion))
             return false;

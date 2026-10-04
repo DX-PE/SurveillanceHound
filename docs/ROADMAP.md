@@ -15,6 +15,10 @@ The roadmap follows hands-on exploration of an external browser emulator. Its in
 
 The implementation uses 64 saved ignore slots and six wardrobe choices (classic plus five accessories). Snooze is global and temporary; ignores target a device/category. All three features have separate RAM-only demo state. See the [hound care and wardrobe guide](hound-care.md#scent-book-and-outfits) for controls and unlock requirements.
 
+## Pet play — development branch
+
+Implemented for isolated testing on `codex/pet-play`: fetch, learned tricks, permanent per-dog bond, and the quiet-period CCTV camera tree scene. See the [controls and acceptance checks](testing.md#pet-play-development-branch). Public release and merge remain pending development-board feedback.
+
 ## Planned additions
 
 | Feature | Proposed Hound behavior | Scope / validation |

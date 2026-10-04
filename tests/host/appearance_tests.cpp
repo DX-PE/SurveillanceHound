@@ -65,7 +65,7 @@ int main() {
         v.next();
         CHECK(v.screen == ui::Screen::Settings && v.settings_page == 0);
         v.tap(30, ry + step * 2 + 10);
-        CHECK(v.screen == ui::Screen::ScentBook);
+        CHECK(v.screen == ui::Screen::Play);
         v.screen = ui::Screen::Settings;
         v.settings_page = 0;
         v.tap(30, ry + step + 10);

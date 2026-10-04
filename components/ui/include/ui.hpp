@@ -39,7 +39,10 @@ enum class Screen {
     IdleDisplay,
     IgnoreBackup,
     Coverage,
-    Feedback
+    Feedback,
+    Play,
+    Fetch,
+    Tricks
 };
 enum Request : uint32_t {
     Save = 1,
@@ -139,6 +142,19 @@ class View {
     void preview_saver();
     unsigned display_brightness() const;
     display::Point saver_position() const;
+    PlaySession play{};
+    PlayProgress &play_progress() {
+        return collection().play[std::min<unsigned>(settings.character, dog_count - 1)];
+    }
+    const PlayProgress &play_progress() const {
+        return collection().play[std::min<unsigned>(settings.character, dog_count - 1)];
+    }
+    bool play_screen() const {
+        return screen == Screen::Play || screen == Screen::Fetch || screen == Screen::Tricks;
+    }
+    bool start_play(PlayActivity activity, unsigned trick = 0, int target = 160);
+    void cancel_play();
+    void tick_play();
     uint32_t pets{};
     uint8_t preview_fullness{70}, preview_mood{70};
     uint64_t preview_decay_ms{}, celebration_until{};

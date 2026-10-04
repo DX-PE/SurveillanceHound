@@ -18,6 +18,9 @@ STATES = [
     ("HAPPY", 3),
     ("SIDE_WALK", 4),
     ("SIDE_EAT", 4),
+    ("SIDE_PEE", 2),
+    ("SIT", 2),
+    ("SHAKE", 2),
 ]
 
 
@@ -70,13 +73,13 @@ def sprite(character, state, frame):
                     rect(x - 1, top + row, 3, 1, 4)
 
     breed = character["name"]
-    if state in ("SIDE_WALK", "SIDE_EAT"):
+    if state in ("SIDE_WALK", "SIDE_EAT", "SIDE_PEE"):
         # Original right-facing profile: four paws, long muzzle and visible jaw.
         walking = state == "SIDE_WALK"
         stride = (0, 2, 0, -2)[frame] if walking else 0
         bob = frame % 2 if walking else 0
-        jaw = (0, 3, 1, 3)[frame] if not walking else 0
-        head_y = 28 + (3 if not walking else -bob)
+        jaw = (0, 3, 1, 3)[frame] if state == "SIDE_EAT" else 0
+        head_y = 28 + (3 if state == "SIDE_EAT" else -bob)
         if character["tail"] in (2, 3):
             outlined(9, 33 - bob, 8, 8, 1)
             oval(9, 32 - bob, 3, 3, 0)
@@ -96,6 +99,12 @@ def sprite(character, state, frame):
             oval(17, 37 - bob, 5, 4, 3)
             oval(29, 34 - bob, 4, 3, 3)
         for x in (15 + stride, 37 - stride):
+            if state == "SIDE_PEE" and x == 15:
+                rect(12, 42, 12, 6, 3)
+                rect(6, 39 - frame, 10, 6, 3)
+                rect(8, 40 - frame, 7, 3, 1)
+                rect(15, 43, 7, 3, 1)
+                continue
             rect(x, 44 - bob, 7, 13 + bob, 3)
             rect(x + 2, 44 - bob, 4, 12 + bob, 1)
             outlined(x + 4, 57, 6, 4, 1)
@@ -141,6 +150,14 @@ def sprite(character, state, frame):
             oval(52, 32 + wag * 2, 3, 4, 2)
     outlined(32, 44 - bounce, 17, 14, 1)
     oval(32, 46 - bounce, 10, 10, 2)
+    if state in ("SIT", "SHAKE"):
+        # Seated haunches and long front paws; a raised paw makes shake distinct.
+        outlined(17, 53, 9, 8, 1)
+        outlined(47, 53, 9, 8, 1)
+        rect(21, 40, 7, 17, 3)
+        rect(23, 42, 3, 13, 2)
+        rect(37, 40, 7, 17, 3)
+        rect(39, 42, 3, 13, 2)
     step = 2 if state == "WALK" and frame % 2 else 0
     outlined(21, 55 - step, 8, 6, 1)
     outlined(42, 55 - (2 - step if state == "WALK" else 0), 8, 6, 1)
@@ -202,6 +219,10 @@ def sprite(character, state, frame):
     for row in range(7):
         rect(27 + row // 2, 45 + row - bounce, 11 - row, 1, 6)
     rect(32, 46 - bounce, 3, 3, 5)
+    if state == "SHAKE":
+        outlined(11, 41 - frame * 3, 6, 5, 1)
+        rect(13, 43 - frame * 3, 9, 5, 3)
+        rect(14, 44 - frame * 3, 7, 2, 1)
     if state in ("ALERT", "HAPPY"):
         rect(57, 5, 3, 9, 5)
         rect(57, 17, 3, 3, 5)
@@ -280,7 +301,7 @@ def generate(check=False):
     text += [
         "};",
         f"inline constexpr int frame_count = {frame_count};",
-        "inline constexpr int side_walk = 25, side_eat = 29;",
+        "inline constexpr int side_walk = 25, side_eat = 29, side_pee = 33, sit = 35, shake = 37;",
         f"inline constexpr Frame frames[6][{frame_count}] = {{",
     ]
     for row in desc:

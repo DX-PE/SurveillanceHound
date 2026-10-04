@@ -45,8 +45,11 @@ constexpr const char *screens[] = {"Welcome",
                                    "Screen saver",
                                    "Ignore backup",
                                    "Detection coverage",
-                                   "Sound and vibration"};
-static_assert(std::size(screens) == size_t(ui::Screen::Feedback) + 1);
+                                   "Sound and vibration",
+                                   "Play together",
+                                   "Fetch",
+                                   "Trick school"};
+static_assert(std::size(screens) == size_t(ui::Screen::Tricks) + 1);
 constexpr Rule flipper{"demo.flipper",
                        Category::FLIPPER,
                        Kind::Protocol,
@@ -129,7 +132,7 @@ struct Simulator {
         o.ms = view.now;
         o.rssi = d.rssi_min;
         view.observe(o, true);
-        if (view.screen != ui::Screen::Follow)
+        if (view.screen != ui::Screen::Follow && !view.play_screen())
             view.screen = ui::Screen::Home;
         view.event(d);
         ++events;
@@ -157,6 +160,7 @@ struct Simulator {
             view.reset_progress();
     }
     void render(Frame &frame) {
+        view.tick_play();
         view.update_haptics();
         std::ostringstream state;
         std::array<char, 80> escaped_name{};
@@ -178,6 +182,14 @@ struct Simulator {
               << ",\"display_mode\":" << unsigned(view.display_mode)
               << ",\"brightness\":" << view.display_brightness()
               << ",\"outfit\":" << unsigned(view.collection().equipped)
+              << ",\"bond\":" << view.play_progress().bond
+              << ",\"fetches\":" << view.play_progress().fetches
+              << ",\"play_activity\":" << unsigned(view.play.activity) << ",\"training\":["
+              << unsigned(view.play_progress().training[0]) << ','
+              << unsigned(view.play_progress().training[1]) << ','
+              << unsigned(view.play_progress().training[2]) << ','
+              << unsigned(view.play_progress().training[3]) << ','
+              << unsigned(view.play_progress().training[4]) << ']'
               << ",\"mood\":" << unsigned(view.mood())
               << ",\"fullness\":" << unsigned(view.fullness()) << ",\"width\":" << view.width()
               << ",\"height\":" << view.height()
@@ -236,9 +248,10 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
                 app->view.screen = app->settings.onboarded ? ui::Screen::Home : ui::Screen::Welcome;
         } else
             app->view.tap(a, b);
-    } else if (command == "screen" && (a == 2 || a == 5 || a == 6 || a == 7 || a == 8 || a == 9 ||
-                                       a == 13 || a == 18 || a == 20 || a == 22 || a == 23 ||
-                                       a == 24 || a == 25 || a == 26 || a == 27 || a == 28)) {
+    } else if (command == "screen" &&
+               (a == 2 || a == 5 || a == 6 || a == 7 || a == 8 || a == 9 || a == 13 || a == 18 ||
+                a == 20 || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 ||
+                a == 28 || a == 32 || a == 33 || a == 34)) {
         app->view.wake_display();
         app->view.screen = static_cast<ui::Screen>(a);
         if (app->view.screen == ui::Screen::Settings)
@@ -280,6 +293,23 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
             app->view.now = ms + 1800000;
             app->view.tick_pet();
         }
+    } else if (command == "play_test" && a >= 0 && a <= 2) {
+        if (a == 0) {
+            app->view.screen = ui::Screen::Home;
+            app->view.wake_display();
+            app->view.cancel_play();
+            app->time_offset += 90000;
+            app->view.now += 90000;
+        } else if (a == 1) {
+            app->time_offset += 20000;
+            app->view.now += 20000;
+        } else {
+            // Preview-only learning. No production command or detector reward.
+            app->view.play_progress().training.fill(5);
+            app->view.wake_display();
+            app->view.screen = ui::Screen::Tricks;
+        }
+        app->view.tick_pet();
     } else if (command == "idle_test" && a >= 0 && a <= 60) {
         if (a == 0)
             app->view.preview_saver();
