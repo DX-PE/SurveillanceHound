@@ -219,6 +219,33 @@ try {
     await step('inject', 0, 66);
     const interrupted = await step('touch_up', cx, 140);
     assert.equal(interrupted.play_activity, 0); assert.equal(interrupted.screen, 'Pet');
+    const restored = await step('frame', 0, 0, 5100);
+    assert.equal(restored.screen, 'Fetch'); assert.equal(restored.play_activity, 0);
+    // Clearing, snoozing, ignoring and review Back all return to the same yard mode.
+    for (const close of ['dismiss','snooze','ignore','back']) {
+      await step('reset');
+      if (portrait) {
+        await step('screen', 8); await step('tap', 30, 250); await step('tap', 30, 76); await step('rotate');
+      }
+      await step('screen', 35);
+      await step('tap', width - 40, height - 28);
+      assert.equal((await step('inject', 0, 66)).screen, 'Pet');
+      if (close === 'dismiss') await step('tap', 100, 120);
+      else {
+        assert.equal((await step('tap', portrait ? 200 : 360, portrait ? 375 : 201)).screen, 'Quiet alerts');
+        assert.equal((await step('frame', 0, 0, 6000)).screen, 'Quiet alerts');
+        if (close === 'back') await step('tap', 30, height - 70);
+        else await step('tap', 30, (portrait ? 90 : 76) + (close === 'ignore' ? 3 : 0) * (portrait ? 55 : 34));
+      }
+      const returned = await step();
+      assert.equal(returned.screen, 'Play yard'); assert.equal(returned.yard_tricks, true);
+      assert.equal(returned.play_activity, 0); assert.equal(returned.bond, 0);
+    }
+    await step('reset');
+    await step('screen', 33);
+    await step('inject', 0, 66);
+    assert.equal((await step('play_test', 0)).play_activity, 3);
+    assert.equal((await step('frame', 0, 0, 500)).screen, 'Pet');
   }
   await step('reset');
   await independent.ccall('hound_step', 'number', ['string','number','number','number'], ['frame',0,0,1000], {async:true});

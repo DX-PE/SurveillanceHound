@@ -145,6 +145,9 @@ class View {
     unsigned display_brightness() const;
     display::Point saver_position() const;
     PlaySession play{};
+    Screen play_return_screen{Screen::Home};
+    uint8_t play_return_dog{};
+    bool play_return_demo{};
     TouchTrace touch_trace{};
     Screen touch_screen{Screen::Home};
     uint8_t touch_dog{};
@@ -172,6 +175,8 @@ class View {
     }
     bool start_play(PlayActivity activity, unsigned trick = 0, int target = 160);
     void cancel_play();
+    void interrupt_play();
+    void restore_play();
     void tick_play();
     uint32_t pets{};
     uint8_t preview_fullness{70}, preview_mood{70};
@@ -289,6 +294,7 @@ class View {
             now, listening() && (settings.enabled_categories & (1U << unsigned(follow.category))));
     }
     void follow_scent(const Detection &d) {
+        play_return_screen = Screen::Home;
         follow.select(d, now);
         alert_until = 0;
         screen = Screen::Follow;

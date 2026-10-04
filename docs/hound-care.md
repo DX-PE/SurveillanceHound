@@ -27,7 +27,7 @@ Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails k
 
 ## Play together — test build
 
-These features are in **0.1.0-alpha.2-pet.2** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+These features are in **0.1.0-alpha.2-pet.3** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
 
 ### Pet, fetch and gesture tricks
 
@@ -51,7 +51,9 @@ Sit starts unlocked. Three completed practices unlock the next trick in order: *
 
 Completed fetch/trick rounds add 8/6 bond and 5 mood at most once per 15 seconds. Practice and fetch totals still count during that reward cooldown. Yard petting adds 2 mood at most once per three seconds and 2 bond at most once per 30 seconds; happy feedback still responds during the cooldown. Bond never decays and reaches Buddies / Good Pals / Best Buddies / Inseparable at 50 / 150 / 350 / 700. Play does not award food, meals, detector XP or scent discoveries.
 
-Sniffing continues during play. An eligible alert, following warning or leaving the activity cancels the round without a reward. Manual play also works with sniffing paused. Reduced animation uses quieter poses.
+Sniffing continues during play. An eligible alert or following warning temporarily opens Home. Clearing, ignoring, snoozing or letting the alert expire returns to the same Play together, Play Yard, Fetch or Trick school screen, preserving Pet/Tricks mode and the belly-rub pose. Alert review stays open until you leave it, and any other active warning takes priority. Choosing another page cancels the automatic return.
+
+An interrupted round or held gesture is canceled without a play reward; returning does not throw a ball or finish a trick automatically. Manual play also works with sniffing paused. Reduced animation uses quieter poses.
 
 ### Camera-tree scene
 

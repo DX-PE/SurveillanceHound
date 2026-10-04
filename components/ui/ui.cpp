@@ -522,8 +522,10 @@ void View::backup_progress(uint32_t completed) {
 }
 bool View::wake_display(bool alert) {
     const bool was_idle = display_mode != DisplayMode::Active;
-    if (alert && was_idle)
+    if (alert && was_idle) {
+        interrupt_play();
         screen = Screen::Home;
+    }
     last_activity = now;
     alert_wake_until = 0;
     saver_preview = false;
@@ -854,6 +856,32 @@ void View::cancel_play() {
     play.activity = PlayActivity::None;
     play.quiet_since = now;
 }
+void View::interrupt_play() {
+    if (play_screen()) {
+        play_return_screen = screen;
+        play_return_dog = settings.character;
+        play_return_demo = demo;
+        screen = Screen::Home;
+    }
+    cancel_play();
+}
+void View::restore_play() {
+    if (play_return_screen == Screen::Home)
+        return;
+    // Alert review can take several pages. Deliberate navigation elsewhere wins.
+    if (settings.character != play_return_dog || demo != play_return_demo ||
+        (screen != Screen::Home && screen != Screen::AlertActions && screen != Screen::TagWatch &&
+         screen != Screen::WatchProgress)) {
+        play_return_screen = Screen::Home;
+        return;
+    }
+    if (screen != Screen::Home || alert_until > now || watch_warning())
+        return;
+    screen = play_return_screen;
+    play_return_screen = Screen::Home;
+    touch_cancel(); // A release after the interruption cannot finish a gesture or throw.
+    affection_until = gesture_hint_until = 0;
+}
 bool View::start_play(PlayActivity activity, unsigned trick, int target) {
     if (play.activity != PlayActivity::None || watch_warning() || alert_until > now ||
         (activity == PlayActivity::Trick && !play_progress().available(trick)))
@@ -868,12 +896,13 @@ bool View::start_play(PlayActivity activity, unsigned trick, int target) {
     return true;
 }
 void View::tick_play() {
+    restore_play();
     if (touch_trace.active && !touch_context())
         touch_cancel();
     const bool idle = display_mode == DisplayMode::Saver || display_mode == DisplayMode::Off;
     const bool urgent = watch_warning() || alert_until > now;
     if (urgent && play_screen())
-        screen = Screen::Home;
+        interrupt_play();
     if (play.activity != PlayActivity::None) {
         const bool wrong_screen = play.activity == PlayActivity::CameraTree ? screen != Screen::Home
                                   : play.activity == PlayActivity::Fetch
@@ -930,6 +959,7 @@ void View::reset_progress() {
     c.scents = {};
     c.play = {};
     play = {};
+    play_return_screen = Screen::Home;
     touch_cancel();
     yard_belly = false;
     c.equipped = 0;
@@ -982,9 +1012,7 @@ void View::event(const Detection &d) {
     recent[0] = d;
     recent_count = std::min(recent_count + 1, recent.size());
     if (alert_allowed(d)) {
-        cancel_play();
-        if (play_screen())
-            screen = Screen::Home;
+        interrupt_play();
         wake_for_alert();
         alert_detection = d;
         alert_until = now + 5000;
@@ -1042,6 +1070,7 @@ void View::next() {
     if (wake_display())
         return;
     cancel_play();
+    play_return_screen = Screen::Home;
     screen = screen == Screen::Home        ? Screen::Log
              : screen == Screen::Log       ? Screen::Detectors
              : screen == Screen::Detectors ? Screen::Settings
@@ -1559,6 +1588,7 @@ void View::tap(int x, int y) {
         return;
     }
     if (settings.onboarded && y >= l.h - 44) {
+        play_return_screen = Screen::Home;
         constexpr Screen nav[] = {Screen::Home, Screen::Log, Screen::Detectors, Screen::Settings};
         screen = nav[x / (l.w / 4)];
         if (screen == Screen::Settings)
@@ -2815,7 +2845,7 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         else
             std::snprintf(text, sizeof(text), "ID UNAVAILABLE");
         c.text(16, l.h - 34, notice[0] ? notice.data() : text, amber, 1);
-        button(c, l.more(), "BACK TO HOUND");
+        button(c, l.more(), play_return_screen != Screen::Home ? "BACK TO PLAY" : "BACK TO HOUND");
         c.text(16, l.h - 21,
                action_detection.category == Category::SAMSUNG_TAG
                    ? (samsung_identity(action_detection) ? "IGNORES BROADCAST ID / ID CAN CHANGE"

@@ -266,6 +266,7 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
                 a == 28 || a == 32 || a == 33 || a == 34 || a == 35)) {
         app->view.wake_display();
         app->view.touch_cancel();
+        app->view.play_return_screen = ui::Screen::Home;
         app->view.screen = static_cast<ui::Screen>(a);
         if (app->view.screen == ui::Screen::Settings)
             app->view.settings_page = 0;
@@ -309,6 +310,7 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
     } else if (command == "play_test" && a >= 0 && a <= 2) {
         if (a == 0) {
             // Immediate, repeatable preview in this synthetic session only.
+            app->view.play_return_screen = ui::Screen::Home;
             app->view.screen = ui::Screen::Home;
             app->view.wake_display();
             app->view.cancel_play();

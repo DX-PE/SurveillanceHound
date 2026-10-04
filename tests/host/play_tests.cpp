@@ -180,8 +180,167 @@ static void interactions() {
     CHECK(trace.count <= trace.points.size());
     CHECK(trace.classify(999) == Gesture::Unknown && trace.classify(10000) == Gesture::Unknown);
 }
+static void returns_after_alerts() {
+    for (bool portrait : {false, true})
+        for (auto origin : {Screen::Play, Screen::Yard, Screen::Fetch, Screen::Tricks})
+            for (bool tricks : {false, true})
+                for (int close = 0; close < 5; ++close) {
+                    Settings s;
+                    s.onboarded = true;
+                    s.portrait = portrait;
+                    s.character = 2;
+                    Pet pet;
+                    View v(s, pet);
+                    v.identity_key.fill(42);
+                    v.scanning = true;
+                    v.now = v.last_activity = 10000;
+                    v.screen = origin;
+                    v.yard_tricks = tricks;
+                    v.yard_belly = true;
+                    v.collection().equipped = 3;
+                    if (origin == Screen::Fetch)
+                        CHECK(v.start_play(PlayActivity::Fetch));
+                    else if (origin == Screen::Tricks || (origin == Screen::Yard && tricks))
+                        CHECK(v.start_play(PlayActivity::Trick));
+                    const auto progress = v.play_progress();
+                    Detection d{};
+                    d.category = Category::FLIPPER;
+                    d.score = 90;
+                    d.address = {2, 1, 2, 3, 4, 5};
+                    v.event(d);
+                    CHECK(v.screen == Screen::Home && v.play.activity == PlayActivity::None);
+                    CHECK(v.play_return_screen == origin);
+                    if (close == 0) {
+                        v.now += 5000; // Automatic expiry must not count as user activity.
+                    } else if (close == 1) {
+                        v.tap(100, 120); // Dismiss the compact Home card.
+                    } else {
+                        render(v);
+                        v.tap(portrait ? 200 : 360, portrait ? 375 : 201);
+                        CHECK(v.screen == Screen::AlertActions);
+                        v.now += 6000;
+                        v.tick_play();
+                        CHECK(v.screen == Screen::AlertActions); // Never close a review early.
+                        if (close == 4)
+                            v.tap(30, v.height() - 70); // Back without changing alert settings.
+                        else {
+                            const int row = close == 2 ? 0 : 3; // Snooze / Ignore.
+                            v.tap(30, (portrait ? 90 : 76) + row * (portrait ? 55 : 34));
+                        }
+                    }
+                    v.tick_play();
+                    CHECK(v.screen == origin && v.play_return_screen == Screen::Home);
+                    CHECK(v.yard_tricks == tricks && v.yard_belly && s.character == 2);
+                    CHECK(v.collection().equipped == 3 && v.play_progress() == progress);
+                    CHECK(v.play.activity == PlayActivity::None && !v.touch_trace.active);
+                    if (close == 0)
+                        CHECK(v.last_activity == 10000);
+                    // A late pointer-up cannot resume the interrupted game or earn a reward.
+                    v.touch_up(v.width() / 2, 150);
+                    v.now += 10000;
+                    v.tick_play();
+                    CHECK(v.play.activity == PlayActivity::None && v.play_progress() == progress);
+                }
+    Settings s;
+    s.onboarded = true;
+    Pet pet;
+    View v(s, pet);
+    v.identity_key.fill(42);
+    v.scanning = true;
+    v.now = v.last_activity = 1000000;
+    v.screen = Screen::Yard;
+    v.yard_tricks = true;
+    Detection d{};
+    d.category = Category::FLIPPER;
+    d.score = 90;
+    d.address = {2, 1, 2, 3, 4, 5};
+    v.event(d);
+    v.now += 4000;
+    auto second = d;
+    second.address[5] = 6;
+    v.event(second);
+    v.now += 1000;
+    v.tick_play();
+    CHECK(v.screen == Screen::Home && v.play_return_screen == Screen::Yard);
+    v.now += 4000;
+    v.tick_play();
+    CHECK(v.screen == Screen::Yard && v.yard_tricks);
+    // Ignoring the reviewed identity must leave a newer, unrelated alert visible.
+    v.event(d);
+    v.open_actions(d);
+    v.event(second);
+    v.tap(30, 178);
+    v.tick_play();
+    CHECK(v.screen == Screen::Home && v.alert_until > v.now);
+    v.now += 5000;
+    v.tick_play();
+    CHECK(v.screen == Screen::Yard);
+    // Explicit navigation, including HOUND, must not be undone when a card expires.
+    for (unsigned nav = 0; nav < 4; ++nav) {
+        v.screen = Screen::Fetch;
+        v.event(second);
+        v.tap(nav * 120 + 20, 300);
+        const auto destination = v.screen;
+        v.now += 5000;
+        v.tick_play();
+        CHECK(v.screen == destination && v.play_return_screen == Screen::Home);
+    }
+    v.screen = Screen::Fetch;
+    v.event(second);
+    v.next();
+    v.now += 5000;
+    v.tick_play();
+    CHECK(v.screen == Screen::Log && v.play_return_screen == Screen::Home);
+    // Changing the dog/session or resetting progress discards the pending destination.
+    for (int change = 0; change < 3; ++change) {
+        v.demo = false;
+        v.screen = Screen::Yard;
+        v.event(second);
+        if (change == 0)
+            ++s.character;
+        else if (change == 1)
+            v.demo = true;
+        else
+            v.reset_progress();
+        v.now += 5000;
+        v.tick_play();
+        CHECK(v.screen == Screen::Home && v.play_return_screen == Screen::Home);
+    }
+    v.demo = false;
+    // Travel Watch can interrupt even without a new ordinary card, including while idle.
+    for (bool idle : {false, true}) {
+        v.screen = Screen::Yard;
+        v.display_mode = idle ? DisplayMode::Saver : DisplayMode::Active;
+        v.tag_watch.start(v.now - 600000, false);
+        v.tag_watch.entries[0] = {1234, v.now - 600000, v.now, 11, Category::SAMSUNG_TAG,
+                                  70,   false};
+        v.update_display();
+        v.tick_play();
+        CHECK(v.screen == Screen::Home && v.play_return_screen == Screen::Yard);
+        v.open_tag_watch();
+        v.tag_watch.entries[1] = {5678, v.now - 600000, v.now, 11, Category::SAMSUNG_TAG,
+                                  70,   false};
+        v.tap(30, 144); // Acknowledge the frozen first tag; the other warning still wins.
+        v.tick_play();
+        CHECK(v.screen == Screen::Home && v.watch_warning());
+        v.open_tag_watch();
+        v.tap(30, 144);
+        v.tick_play();
+        CHECK(v.screen == Screen::Yard && !v.watch_warning());
+        v.tag_watch.clear();
+    }
+    // A normal alert during idle returns to the yard without renewing the idle deadline.
+    v.last_activity = 0;
+    v.display_mode = DisplayMode::Off;
+    v.event(second);
+    v.now += 5000;
+    v.update_display();
+    v.tick_play();
+    CHECK(v.screen == Screen::Yard && v.display_mode == DisplayMode::Off && !v.last_activity);
+}
 int main() {
     interactions();
+    returns_after_alerts();
     Settings s;
     s.onboarded = true;
     Pet pet;
