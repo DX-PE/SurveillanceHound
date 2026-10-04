@@ -5,15 +5,17 @@ The roadmap follows hands-on exploration of an external browser emulator. Its in
 
 ## Selected for this iteration
 
+All five features below were confirmed hardware validated on the Hosyond 4-inch ESP32 by the maintainer on **2026-10-04**.
+
 | Feature | Scope and acceptance criteria | Status |
 |---|---|---|
-| Scent Book | Illustrated cards for all 19 categories; explain clues and limitations, latest evidence/confidence, first/last manual UTC and lifetime observation counts. Persist category statistics without device identifiers. Clearly distinguish demo discoveries and unknown time. | Implemented; hardware validation pending |
-| Dog wardrobe | Original bandana, collar, raincoat, detective cap and sunglasses; previews, explicit XP/discovery requirements, persistent equipment and earned unlocks, and an unlock celebration. Support all six dogs, both orientations, sleeping and eating. | Implemented; hardware validation pending |
-| Snooze and Ignore | Alert actions and log access; 5/15/60-minute snooze with early resume; persistent, bounded per-device/category ignores with individual removal. Suppress pop-ups and sound while retaining logs, feeding and discoveries. Use keyed identifiers; keep demo state separate. | Implemented; hardware validation pending |
-| Follow Scent | Select a frozen log identity; fresh RSSI, 30-second bounded history, recent trend, waiting/lost/paused states and reception-driven dog poses. Readings stay in RAM and never imply direction or distance. | Implemented after the first pass; hardware RF validation pending |
-| Atmosphere and personality | Three original environments (Signal Grid, Dog Park and Rooftops) and three color themes; optional speech, varied petting replies/poses and compact patrol panel. Persistent real preferences, isolated demo copy; reduced motion and both orientations. | Implemented after Follow Scent; display/performance validation pending |
+| Scent Book | Illustrated cards for all 21 categories; explain clues and limitations, latest evidence/confidence, first/last manual UTC and lifetime observation counts. Persist category statistics without device identifiers. Clearly distinguish demo discoveries and unknown time. | Implemented; hardware validated |
+| Dog wardrobe | Original bandana, collar, raincoat, detective cap and sunglasses; previews, explicit XP/discovery requirements, persistent equipment and earned unlocks, and an unlock celebration. Support all six dogs, both orientations, sleeping and eating. | Implemented; hardware validated |
+| Snooze and Ignore | Alert actions and log access; 5/15/60-minute snooze with early resume; persistent, bounded per-device/category ignores with individual removal. Suppress pop-ups and sound while retaining logs, feeding and discoveries. Use keyed identifiers; keep demo state separate. | Implemented; hardware validated |
+| Follow Scent | Select a frozen log identity; fresh RSSI, 30-second bounded history, recent trend, waiting/lost/paused states and reception-driven dog poses. Readings stay in RAM and never imply direction or distance. | Implemented; hardware validated |
+| Atmosphere and personality | Three original environments (Signal Grid, Dog Park and Rooftops) and three color themes; optional speech, varied petting replies/poses and compact patrol panel. Persistent real preferences, isolated demo copy; reduced motion and both orientations. | Implemented; hardware validated |
 
-The implementation uses 64 saved ignore slots and six wardrobe choices (classic plus five accessories). Snooze is global and temporary; ignores target a device/category. All three features have separate RAM-only demo state. See the [hound care and wardrobe guide](hound-care.md#scent-book-and-outfits) for controls and unlock requirements.
+The implementation uses 64 saved ignore slots and six wardrobe choices (classic plus five accessories). Snooze is global and temporary; ignores target a device/category. These features keep demo state separate and in RAM only. See the [hound care and wardrobe guide](hound-care.md#scent-book-and-outfits) for controls and unlock requirements.
 
 ## Pet play — development branch
 

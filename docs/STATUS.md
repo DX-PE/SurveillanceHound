@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Development status
 
-Updated **2026-10-03**. Current prerelease: **v0.1.0-alpha.2**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
+Updated **2026-10-04**. Current prerelease: **v0.1.0-alpha.2**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
 
 ## Current capabilities
+
+The five [selected roadmap features](ROADMAP.md#selected-for-this-iteration)—Scent Book, dog wardrobe, Snooze and Ignore, Follow Scent, and Atmosphere and personality—are hardware validated on the Hosyond 4-inch ESP32, confirmed by the maintainer on 2026-10-04.
 
 [Additional passive signatures](signature-expansion.md) add Axon BLE, selected wearables/glasses, DULT state handling, informational beacons and Wi-Fi beacon Remote ID. The pack has 82 enabled rules / 21 categories plus three disabled candidates. Installed on the attached ESP32 with a successful boot/radio/save smoke check. Controlled product validation remains pending. Saved data has explicit category migration.
 
@@ -29,6 +31,7 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 
 ## Hardware evidence
 
+- On 2026-10-04, the maintainer confirmed hardware validation of all five features under “Selected for this iteration” in the roadmap.
 - Speaker Test Sound and volume selection were confirmed on the connected Hosyond; High was described as quiet.
 - The maintainer reports 50 USB cold boots, display/four-corner touch and missing/full/interrupted SD checks tested on the Hosyond.
 - Hosyond display colors are correct with inversion off.

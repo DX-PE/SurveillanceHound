@@ -22,11 +22,15 @@ Run eight uninterrupted hours with UI, Wi-Fi/BLE cycling and SD logging. Record 
 
 ## Scent Book, wardrobe and quiet alerts
 
+Hardware status: Scent Book, dog wardrobe, and Snooze and Ignore were confirmed validated on the Hosyond by the maintainer on **2026-10-04**. The checks below remain regression guidance.
+
 Host coverage: both orientations, all categories, six dogs and six outfit choices; locked/equipped gear, XP/discovery milestones, synthetic isolation, frozen ignore targets, 5/15/60-minute expiry, early resume, full ignore list, per-device/category matching and restoration.
 
 On the display board, verify V1/V2/V3 upgrade and V4 save/reboot, including power cuts between each namespace write and the generation commit. Missing/corrupt V4 companion data must disable scanning rather than lose ignores. Confirm saved outfits, discovery totals and ignores survive reboot; snooze clears. Repeat a known signal and an unrelated signal in the same category: only the selected identity should be quiet. Verify audio and LED behavior, log writes and feeding during snooze. Check all accessory frames, both orientations and touch targets on the real LCD. Measure heap and stack headroom with the enlarged state/storage queue.
 
 ## Follow Scent and Atmosphere
+
+Hardware status: Follow Scent and Atmosphere and personality were confirmed validated on the Hosyond by the maintainer on **2026-10-04**. The checks below remain regression guidance.
 
 Host checks cover selection without seeding historical RSSI, identity/radio/address-type/demo isolation, invalid and out-of-order readings, one-second history bins and bounded floods, stale/lost expiry, gaps, pause/resume, future timestamps, no added XP/log entries, navigation in both orientations and guarded renders. Appearance checks exercise all theme/scene/panel combinations, reduced-motion stability, speech frequency/off, petting reactions, demo preference isolation, legacy defaults and invalid saved values.
 
