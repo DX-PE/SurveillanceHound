@@ -5,7 +5,7 @@ An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Blue
 
 ![Surveillance Hound firmware UI](docs/ui-preview.png)
 
-> **Pet-play test build:** adds fetch, trick school, per-dog bonding and a quiet-period camera-tree gag. This experiment is for one development board and has not been merged into the public release.
+> **Pet-play test build:** adds a Play Yard for petting, belly rubs, drag-to-throw fetch and gesture tricks, plus per-dog bonding and a quiet-period camera-tree gag. This experiment is for one development board and has not been merged into the public release.
 
 ## Documentation
 

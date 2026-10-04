@@ -48,8 +48,9 @@ constexpr const char *screens[] = {"Welcome",
                                    "Sound and vibration",
                                    "Play together",
                                    "Fetch",
-                                   "Trick school"};
-static_assert(std::size(screens) == size_t(ui::Screen::Tricks) + 1);
+                                   "Trick school",
+                                   "Play yard"};
+static_assert(std::size(screens) == size_t(ui::Screen::Yard) + 1);
 constexpr Rule flipper{"demo.flipper",
                        Category::FLIPPER,
                        Kind::Protocol,
@@ -184,6 +185,8 @@ struct Simulator {
               << ",\"outfit\":" << unsigned(view.collection().equipped)
               << ",\"bond\":" << view.play_progress().bond
               << ",\"fetches\":" << view.play_progress().fetches
+              << ",\"yard_tricks\":" << (view.yard_tricks ? "true" : "false")
+              << ",\"touch_active\":" << (view.touch_trace.active ? "true" : "false")
               << ",\"play_activity\":" << unsigned(view.play.activity) << ",\"training\":["
               << unsigned(view.play_progress().training[0]) << ','
               << unsigned(view.play_progress().training[1]) << ','
@@ -242,17 +245,27 @@ const Frame &step(std::string_view command, int a, int b, uint64_t ms) {
     if (command == "reset" || command == "onboard")
         app->view.wake_display();
     app->view.update_display();
-    if (command == "tap" && a >= 0 && a < app->view.width() && b >= 0 && b < app->view.height()) {
+    if ((command == "tap" || command == "touch_down") && a >= 0 && a < app->view.width() &&
+        b >= 0 && b < app->view.height()) {
         if (app->view.screen == ui::Screen::Calibration) {
             if (++app->view.calibration_step == 3)
                 app->view.screen = app->settings.onboarded ? ui::Screen::Home : ui::Screen::Welcome;
-        } else
+        } else if (command == "touch_down")
+            app->view.touch_down(a, b);
+        else
             app->view.tap(a, b);
+    } else if (command == "touch_move") {
+        app->view.touch_move(a, b);
+    } else if (command == "touch_up") {
+        app->view.touch_up(a, b);
+    } else if (command == "touch_cancel") {
+        app->view.touch_cancel();
     } else if (command == "screen" &&
                (a == 2 || a == 5 || a == 6 || a == 7 || a == 8 || a == 9 || a == 13 || a == 18 ||
                 a == 20 || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 ||
-                a == 28 || a == 32 || a == 33 || a == 34)) {
+                a == 28 || a == 32 || a == 33 || a == 34 || a == 35)) {
         app->view.wake_display();
+        app->view.touch_cancel();
         app->view.screen = static_cast<ui::Screen>(a);
         if (app->view.screen == ui::Screen::Settings)
             app->view.settings_page = 0;

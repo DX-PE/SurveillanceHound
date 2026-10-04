@@ -19,7 +19,7 @@ The implementation uses 64 saved ignore slots and six wardrobe choices (classic 
 
 ## Pet play — development branch
 
-Implemented for isolated testing on one development board: fetch, learned tricks, permanent per-dog bond, and the quiet-period CCTV camera tree scene. See the [controls and acceptance checks](testing.md#pet-play-development-branch). Public release and merge remain pending development-board feedback.
+Implemented for isolated testing on one development board: a Play Yard with head/body petting, belly rubs, drag-and-release fetch, gesture tricks with button alternatives, permanent per-dog bond, and the quiet-period CCTV camera tree scene. See the [controls and acceptance checks](testing.md#pet-play-development-branch). Gesture input is bounded and cancels when an alert interrupts play. Public release and merge remain pending development-board feedback.
 
 ## Planned additions
 

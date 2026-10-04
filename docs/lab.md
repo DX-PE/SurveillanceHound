@@ -10,7 +10,7 @@ Tap the screen to explore. Choose a dog, send a sample scent, or preview the red
 
 !!! note "Pet-play test build"
 
-    This local preview includes fetch, tricks, bond and the camera-tree scene. Use **Preview tree pee** beneath the device to start the scene immediately. These additions are not in the public alpha.2 release. [Play guide](hound-care.md#play-together-test-build).
+    This local preview includes the **Play Yard** for strokes, belly rubs, drag-to-throw fetch and gesture tricks, plus per-dog bond and the camera-tree scene. Use **Preview tree pee** beneath the device to start that scene immediately. These additions are not in the public alpha.2 release. [Play guide](hound-care.md#play-together-test-build).
 
 [Open the full-window lab](lab-app/index.html){ .md-button .md-button--primary target="_blank" rel="noopener" }
 [Lab guide and controls](simulator.md){ .md-button }

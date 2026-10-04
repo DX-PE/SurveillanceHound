@@ -48,6 +48,7 @@ jobs:
         run: |
           cmake -S . -B build-host-web -G Ninja -DSNIFFER_HOST=ON -DSNIFFER_SANITIZE=OFF -DCMAKE_BUILD_TYPE=Debug
           cmake --build build-host-web --target simulator_worker --parallel 2
+          node --test tools/test_pointer.mjs
           node tools/test_web.mjs
       - name: Check documentation sources
         run: |

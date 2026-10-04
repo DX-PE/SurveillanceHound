@@ -110,7 +110,8 @@ try {
   // New play controls use identical timers, rewards and pixels in both runtimes.
   await step('reset');
   assert.equal((await step('tap', 245, 82)).screen, 'Play together');
-  await step('tap', 40, 130);
+  assert.equal((await step('tap', 40, 130)).screen, 'Play yard');
+  await step('tap', 240, 290); // Fetch mode.
   assert.equal((await step('tap', 380, 140)).play_activity, 1);
   for (const delta of [750, 1500, 1000, 1500, 2000]) await step('frame', 0, 0, delta);
   const fetched = await step();
@@ -170,10 +171,55 @@ try {
   await step('tap', 30, 250);
   await step('tap', 30, 76);
   await step('rotate');
-  for (const screen of [32,33,34]) await step('screen', screen);
+  for (const screen of [32,33,34,35]) await step('screen', screen);
   await step('play_test', 2);
   await step('tap', 40, 171);
   for (let i = 0; i < 6; ++i) await step('frame', 0, 0, 550);
+  await step('reset');
+  // Real pointer streams follow the same gesture/reward/cancellation path on both adapters.
+  for (const portrait of [false, true]) {
+    await step('reset');
+    if (portrait) {
+      await step('screen', 8); await step('tap', 30, 250); await step('tap', 30, 76); await step('rotate');
+    }
+    const width = portrait ? 320 : 480, height = portrait ? 480 : 320;
+    const cx = width / 2, y = height - 208;
+    const beforePetting = await step('screen', 35);
+    await step('touch_down', cx - 25, y + 45);
+    await step('touch_move', cx + 25, y + 45);
+    const petted = await step('touch_up', cx - 20, y + 45);
+    assert.equal(petted.mood, beforePetting.mood + 2); assert.equal(petted.bond, 2); assert.equal(petted.play_activity, 0);
+    await step('play_test', 2); // Unlocks this synthetic session only.
+    await step('screen', 35);
+    assert.equal((await step('tap', width - 40, height - 28)).yard_tricks, true);
+    const strokes = [
+      [[cx,y+8],[cx,y+32],[cx,y+70]],
+      [[cx+35,y+90],[cx+35,y+90]],
+      [[cx,y+14],[cx+36,y+28],[cx+50,y+64],[cx+36,y+100],[cx,y+114],[cx-36,y+100],[cx-50,y+64],[cx-36,y+28],[cx,y+14]],
+      [[cx-45,y+60],[cx,y+60],[cx+45,y+60]],
+      [[width-35,y+85],[width-35,y+85]]
+    ];
+    for (let trick = 0; trick < strokes.length; ++trick) {
+      const points = strokes[trick];
+      await step('touch_down', ...points[0]);
+      for (const point of points.slice(1)) await step('touch_move', ...point, 125);
+      const result = await step('touch_up', ...points.at(-1), trick === 4 ? 850 : 125);
+      assert.equal(result.play_activity, 2, `gesture ${trick} should start a trick`);
+      await step('frame', 0, 0, 4200);
+    }
+    await step('screen', 33);
+    await step('touch_down', 40, height - 120);
+    assert.equal((await step('touch_move', cx, 140)).play_activity, 0);
+    assert.equal((await step('touch_up', width - 50, 140)).play_activity, 1);
+    await step('frame', 0, 0, 6600);
+    await step('touch_down', 40, height - 120);
+    await step('touch_cancel');
+    assert.equal((await step('touch_up', cx, 140)).play_activity, 0);
+    await step('touch_down', 40, height - 120);
+    await step('inject', 0, 66);
+    const interrupted = await step('touch_up', cx, 140);
+    assert.equal(interrupted.play_activity, 0); assert.equal(interrupted.screen, 'Pet');
+  }
   await step('reset');
   await independent.ccall('hound_step', 'number', ['string','number','number','number'], ['frame',0,0,1000], {async:true});
   const fresh = JSON.parse(independent.UTF8ToString(independent._hound_state()));

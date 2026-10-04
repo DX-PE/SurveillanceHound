@@ -397,6 +397,21 @@ struct Layout {
     bool portrait;
     int w, h;
     explicit Layout(bool p) : portrait(p), w(display::width(p)), h(display::height(p)) {}
+    Rect yard() const {
+        return {12, 66, w - 24, h - 130};
+    }
+    Rect yard_dog() const {
+        return {w / 2 - 64, h - 208, 128, 128};
+    }
+    Rect yard_mode(int i) const {
+        return {12 + i * (w - 24) / 3, h - 42, (w - 24) / 3 - 4, 30};
+    }
+    Rect yard_back() const {
+        return {w - 76, 32, 64, 25};
+    }
+    Rect yard_option() const {
+        return {w - 162, 32, 80, 25};
+    }
     Rect book(int i) const {
         int cols = portrait ? 2 : 3, cw = (w - 24) / cols;
         return {12 + (i % cols) * cw, (portrait ? 78 : 68) + (i / cols) * (portrait ? 100 : 80),
@@ -467,8 +482,8 @@ const char *titles[] = {"HELLO, HOUND",       "CALIBRATE TOUCH",
                         "SCREEN SAVER",       "IGNORE BACKUP",
                         "DETECTION COVERAGE", "SOUND AND VIBRATION",
                         "PLAY TOGETHER",      "FETCH",
-                        "TRICK SCHOOL"};
-static_assert(std::size(titles) == size_t(Screen::Tricks) + 1);
+                        "TRICK SCHOOL",       "PLAY YARD"};
+static_assert(std::size(titles) == size_t(Screen::Yard) + 1);
 } // namespace
 const char *View::ignore_backup_message() const {
     if (demo)
@@ -713,7 +728,129 @@ void View::open_actions(const Detection &d) {
     notice[0] = 0;
     screen = Screen::AlertActions;
 }
+bool View::touch_context() const {
+    return touch_trace.active && screen == touch_screen && settings.character == touch_dog &&
+           settings.portrait == touch_portrait && demo == touch_demo && !watch_warning() &&
+           alert_until <= now && display_mode != DisplayMode::Saver &&
+           display_mode != DisplayMode::Off && now >= touch_trace.started &&
+           now - touch_trace.started <= 8000;
+}
+void View::show_gesture_hint(const char *hint) {
+    gesture_hint = hint;
+    gesture_hint_until = now + 3000;
+}
+void View::pet_yard() {
+    affection_until = now + 2000;
+    happy_until = now + 2000;
+    if (now < affection_after)
+        return;
+    affection_after = now + 3000;
+    if (pets != UINT32_MAX)
+        ++pets;
+    if (demo)
+        preview_mood = std::min<unsigned>(100, preview_mood + 2);
+    else
+        pet.stroke();
+    if (now >= play.pet_after) {
+        play_progress().befriend(2);
+        play.pet_after = now + 30000;
+    }
+    if (!demo)
+        requests |= Save;
+}
+void View::touch_down(int x, int y) {
+    touch_cancel();
+    if (x < 0 || y < 0 || x >= width() || y >= height() || screen == Screen::Calibration)
+        return;
+    haptics.cancel();
+    if (wake_display())
+        return; // The whole first contact only wakes, including subsequent movement/release.
+    play.quiet_since = now;
+    const Layout l(settings.portrait);
+    const bool field = screen == Screen::Yard
+                           ? l.yard().has(x, y)
+                           : screen == Screen::Fetch && Rect{12, 70, l.w - 24, l.h - 160}.has(x, y);
+    if (field && play.activity == PlayActivity::None && !watch_warning() && alert_until <= now) {
+        touch_trace.begin(x, y, now);
+        touch_screen = screen;
+        touch_dog = settings.character;
+        touch_demo = demo;
+        touch_portrait = settings.portrait;
+    } else
+        tap(x, y);
+}
+void View::touch_move(int x, int y) {
+    if (!saver_preview)
+        wake_display();
+    if (!touch_context()) {
+        touch_cancel();
+        return;
+    }
+    const Layout l(settings.portrait);
+    const auto field = screen == Screen::Yard ? l.yard() : Rect{12, 70, l.w - 24, l.h - 160};
+    if (!field.has(x, y)) {
+        touch_cancel(); // Leaving a play field cannot click an adjacent control or throw a ball.
+        return;
+    }
+    touch_trace.add(x, y);
+    if (screen == Screen::Yard && !yard_tricks && l.yard_dog().has(x, y) &&
+        l.yard_dog().has(touch_trace.points[0].x, touch_trace.points[0].y) &&
+        touch_trace.distance() >= 16)
+        affection_until = now + 500;
+}
+void View::touch_up(int x, int y) {
+    if (!touch_trace.active)
+        return;
+    touch_move(x, y);
+    if (!touch_context())
+        return;
+    const auto gesture = touch_trace.classify(now);
+    const auto first = touch_trace.points[0];
+    const int distance = touch_trace.distance();
+    touch_cancel();
+    const Layout l(settings.portrait);
+    const auto dog = l.yard_dog();
+    if (screen == Screen::Fetch) {
+        const bool ball = Rect{16, l.h - 144, 48, 48}.has(first.x, first.y);
+        if (gesture == Gesture::Tap || (ball && distance >= 16))
+            start_play(PlayActivity::Fetch, 0, x);
+        else
+            show_gesture_hint("DRAG FROM THE BALL / OR TAP TO THROW");
+        return;
+    }
+    if (!yard_tricks) {
+        if (dog.has(first.x, first.y) && dog.has(x, y) &&
+            (gesture == Gesture::Tap || distance >= 16))
+            pet_yard();
+        return;
+    }
+    unsigned trick = trick_count;
+    if (gesture == Gesture::Down)
+        trick = 0;
+    else if (gesture == Gesture::Tap && Rect{dog.x + 72, dog.y + 62, 48, 56}.has(x, y))
+        trick = 1;
+    else if (gesture == Gesture::Circle)
+        trick = 2;
+    else if (gesture == Gesture::Across)
+        trick = 3;
+    else if (gesture == Gesture::Hold && !dog.has(first.x, first.y))
+        trick = 4;
+    if (trick == trick_count) {
+        show_gesture_hint("HEAD TILT... TRY THE HINTS ABOVE");
+        return;
+    }
+    if (!play_progress().available(trick)) {
+        constexpr const char *hints[] = {
+            "", "PRACTICE SIT 3 TIMES FIRST", "PRACTICE SHAKE 3 TIMES FIRST",
+            "PRACTICE SPIN 3 TIMES FIRST", "PRACTICE ROLL OVER 3 TIMES FIRST"};
+        show_gesture_hint(hints[trick]);
+        return;
+    }
+    if (start_play(PlayActivity::Trick, trick))
+        show_gesture_hint(trick_names[trick]);
+}
 void View::cancel_play() {
+    touch_cancel();
     play.activity = PlayActivity::None;
     play.quiet_since = now;
 }
@@ -731,14 +868,17 @@ bool View::start_play(PlayActivity activity, unsigned trick, int target) {
     return true;
 }
 void View::tick_play() {
+    if (touch_trace.active && !touch_context())
+        touch_cancel();
     const bool idle = display_mode == DisplayMode::Saver || display_mode == DisplayMode::Off;
     const bool urgent = watch_warning() || alert_until > now;
     if (urgent && play_screen())
         screen = Screen::Home;
     if (play.activity != PlayActivity::None) {
         const bool wrong_screen = play.activity == PlayActivity::CameraTree ? screen != Screen::Home
-                                  : play.activity == PlayActivity::Fetch ? screen != Screen::Fetch
-                                                                         : screen != Screen::Tricks;
+                                  : play.activity == PlayActivity::Fetch
+                                      ? screen != Screen::Fetch
+                                      : screen != Screen::Tricks && screen != Screen::Yard;
         if (urgent || idle || wrong_screen || settings.character != play.dog || demo != play.demo ||
             (play.activity == PlayActivity::CameraTree &&
              (!listening() || !play_progress().quiet_tree))) {
@@ -769,6 +909,8 @@ void View::tick_play() {
                 }
                 if (!demo && changed)
                     requests |= Save;
+                if (screen == Screen::Yard && activity == PlayActivity::Trick && play.trick == 3)
+                    yard_belly = true;
                 happy_until = now + 2500;
             }
         }
@@ -788,6 +930,8 @@ void View::reset_progress() {
     c.scents = {};
     c.play = {};
     play = {};
+    touch_cancel();
+    yard_belly = false;
     c.equipped = 0;
     c.unlocked = 1;
     if (demo) {
@@ -887,6 +1031,7 @@ SnackPose View::snack_pose() const {
     return {SnackPhase::Happy, 22 + int((elapsed - 5700) / 180) % 3, 100, 4};
 }
 void View::rotate() {
+    touch_cancel();
     wake_display();
     if (screen == Screen::Calibration || settings.rotation_locked)
         return;
@@ -905,6 +1050,7 @@ void View::next() {
         settings_page = 0;
 }
 void View::tap(int x, int y) {
+    touch_cancel();
     haptics.cancel(); // Ignore, snooze, pause and other touches silence an active pulse.
     const Layout l(settings.portrait);
     if (x < 0 || y < 0 || x >= l.w || y >= l.h || screen == Screen::Calibration)
@@ -914,15 +1060,41 @@ void View::tap(int x, int y) {
     play.quiet_since = now;
     if (play.activity == PlayActivity::CameraTree)
         cancel_play();
+    if (screen == Screen::Yard) {
+        if (l.yard_back().has(x, y)) {
+            cancel_play();
+            screen = Screen::Play;
+        } else if (l.yard_option().has(x, y)) {
+            cancel_play();
+            if (yard_tricks)
+                screen = Screen::Tricks;
+            else
+                yard_belly = !yard_belly;
+        } else {
+            for (int i = 0; i < 3; ++i)
+                if (l.yard_mode(i).has(x, y)) {
+                    cancel_play();
+                    gesture_hint_until = 0;
+                    if (i == 1)
+                        screen = Screen::Fetch;
+                    else
+                        yard_tricks = i == 2;
+                    return;
+                }
+            if (!yard_tricks && play.activity == PlayActivity::None && l.yard_dog().has(x, y))
+                pet_yard();
+        }
+        return;
+    }
     if (play_screen()) {
         if (l.more().has(x, y)) {
             cancel_play();
-            screen = screen == Screen::Play ? Screen::Home : Screen::Play;
+            screen = screen == Screen::Play ? Screen::Home : Screen::Yard;
             return;
         }
         if (screen == Screen::Play) {
             if (Rect{16, 117, l.w - 32, 32}.has(x, y))
-                screen = Screen::Fetch;
+                screen = Screen::Yard;
             if (Rect{16, 157, l.w - 32, 32}.has(x, y))
                 screen = Screen::Tricks;
             if (Rect{16, 197, l.w - 32, 32}.has(x, y)) {
@@ -1785,12 +1957,89 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
         c.rect(16, 89, (l.w - 32) * p.bond / 1000, 7, pink);
         std::snprintf(text, sizeof(text), "BOND %u / 1000   FETCHES %u", p.bond, p.fetches);
         c.text(16, 102, text, muted, 1);
-        button(c, {16, 117, l.w - 32, 32}, "PLAY FETCH");
+        button(c, {16, 117, l.w - 32, 32}, "ENTER PLAY YARD");
         button(c, {16, 157, l.w - 32, 32}, "TEACH TRICKS");
         button(c, {16, 197, l.w - 32, 32}, p.quiet_tree ? "CAMERA TREE: ON" : "CAMERA TREE: OFF",
                p.quiet_tree);
         button(c, l.more(), "BACK TO PATROL");
         c.text(16, l.h - 30, "PLAY BUILDS BOND / SCENTS FEED YOUR HOUND", muted, 1);
+        break;
+    }
+    case Screen::Yard: {
+        const auto field = l.yard(), dog = l.yard_dog();
+        const int ground = dog.y + 120;
+        button(c, l.yard_back(), "BACK");
+        button(c, l.yard_option(), yard_tricks ? "BUTTONS" : yard_belly ? "HEAD RUB" : "BELLY RUB");
+        c.box(field.x, field.y, field.w, field.h, grid);
+        constexpr uint16_t grass[] = {0x1945, 0x3146, 0xC6D1};
+        c.rect(field.x + 1, ground - 10, field.w - 2, field.y + field.h - ground + 9,
+               grass[look().theme]);
+        for (int x = 20; x < l.w - 20; x += 24) {
+            c.rect(x, ground - 38, 4, 33, muted);
+            c.rect(x, ground - 27, 24, 2, muted);
+        }
+        c.text(22, 76,
+               yard_tricks ? "DOWN: SIT / PAW: SHAKE / CIRCLE: SPIN"
+                           : "STROKE YOUR HOUND / A LITTLE LOVE",
+               mint, 1);
+        c.text(22, 89,
+               yard_tricks ? "ACROSS: ROLL / HOLD GROUND: PLAY DEAD"
+                           : "RUB BACK AND FORTH / TAP FOR A PAT",
+               muted, 1);
+        int frame = assets::sit, turn = !yard_tricks && yard_belly ? 1 : 0;
+        int lean = 0;
+        bool mirror = false;
+        if (play.activity == PlayActivity::Trick) {
+            const auto t = play.elapsed(now);
+            if (play.trick == 1)
+                frame = assets::shake + (settings.reduced_animation ? 0 : int(t / 300) % 2);
+            else if (play.trick == 2) {
+                frame = assets::side_walk + (settings.reduced_animation ? 0 : int(t / 140) % 4);
+                mirror = !settings.reduced_animation && t % 1200 >= 600;
+            } else if (play.trick == 3) {
+                frame = 0;
+                turn = settings.reduced_animation ? 1 : int(t / 450) % 4;
+            } else if (play.trick == 4) {
+                frame = 3;
+                turn = 1;
+            }
+        } else if (!yard_tricks) {
+            frame = now < affection_until ? 22 : assets::sit;
+            if (now < affection_until && !settings.reduced_animation)
+                lean = int(now / 180 % 3) - 1;
+            if (yard_belly)
+                frame = now < affection_until && !settings.reduced_animation
+                            ? 22 + int(now / 200 % 3)
+                            : 0;
+        } else if (now < gesture_hint_until && gesture_hint && gesture_hint[0] == 'H')
+            frame = 2;
+        c.posed_dog(dog.x + lean * 2, dog.y, settings.character, frame, collection().equipped,
+                    mirror, turn);
+        if (!yard_tricks && now < affection_until) {
+            c.text(dog.x + 5, dog.y - 5, yard_belly ? "HAPPY BELLY!" : "THAT IS THE SPOT!", pink,
+                   1);
+            for (int x : {dog.x - 12, dog.x + 133}) {
+                c.rect(x, dog.y + 18, 4, 4, pink);
+                c.rect(x + 6, dog.y + 18, 4, 4, pink);
+                c.rect(x + 2, dog.y + 22, 6, 3, pink);
+                c.rect(x + 4, dog.y + 25, 2, 2, pink);
+            }
+        }
+        if (yard_tricks && play.activity == PlayActivity::None) {
+            c.box(dog.x + 87, dog.y + 84, 22, 20, pink);
+            c.text(dog.x + 86, dog.y + 108, "PAW", pink, 1);
+        }
+        if (yard_tricks && touch_trace.active && !settings.reduced_animation)
+            for (unsigned i = 0; i < touch_trace.count; ++i)
+                c.rect(touch_trace.points[i].x, touch_trace.points[i].y, 2, 2, mint);
+        const char *caption = now < gesture_hint_until               ? gesture_hint
+                              : play.activity == PlayActivity::Trick ? trick_names[play.trick]
+                              : listening() ? "NOSE STILL ON / ALERTS INTERRUPT PLAY"
+                                            : "SNIFFING PAUSED / PLAY IS STILL ON";
+        c.text(16, l.h - 56, caption ? caption : "", muted, 1);
+        constexpr const char *modes[] = {"PET", "FETCH", "TRICKS"};
+        for (int i = 0; i < 3; ++i)
+            button(c, l.yard_mode(i), modes[i], i == (yard_tricks ? 2 : 0));
         break;
     }
     case Screen::Fetch:
@@ -1815,8 +2064,8 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
             const auto t = play.elapsed(now);
             const int frame = settings.reduced_animation ? 0 : int(t / 140) % 4;
             int x = 24;
-            const char *caption =
-                happy_until > now ? "GOOD FETCH! THROW ANOTHER?" : "TAP THE FIELD TO THROW A BALL";
+            const char *caption = happy_until > now ? "GOOD FETCH! THROW ANOTHER?"
+                                                    : "DRAG BALL AND RELEASE / OR TAP FIELD";
             if (fetching && active) {
                 const int goal = play.target - 116;
                 const int journey = play.keeps_ball && t >= 4000 ? 100
@@ -1864,12 +2113,26 @@ void View::render(int tile_y, std::span<uint16_t> pixels) {
                 }
                 c.posed_dog(x, y, settings.character, f, collection().equipped, mirror, turn);
                 caption = trick_names[play.trick];
-            } else
+            } else {
                 c.dog(x, y, settings.character, happy_until > now ? 22 : assets::sit,
                       collection().equipped);
+                if (fetching) {
+                    int bx = 40, by = ground - 12;
+                    if (touch_trace.active) {
+                        const auto end = touch_trace.points[touch_trace.count - 1];
+                        bx = end.x;
+                        by = end.y;
+                        c.line(std::clamp(bx, 145, l.w - 32) - 5, ground,
+                               std::clamp(bx, 145, l.w - 32) + 5, ground, pink);
+                    }
+                    c.ball(bx, by);
+                    if (now < gesture_hint_until && gesture_hint)
+                        caption = gesture_hint;
+                }
+            }
             c.text(20, ground + 10, caption, mint, 1);
         }
-        button(c, l.more(), active ? "STOP PLAYING" : "BACK TO PLAY");
+        button(c, l.more(), active ? "STOP PLAYING" : "BACK TO YARD");
         c.text(16, l.h - 38,
                listening() ? "NOSE STILL ON / ALERTS INTERRUPT PLAY" : "SNIFFING PAUSED", muted, 1);
         c.text(16, l.h - 22,

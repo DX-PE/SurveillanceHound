@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {createTransport} from './transport.js';
+import {attachPointer} from './pointer.js';
 let transport;
 let stopped = false;
 const canvas = document.querySelector('#screen');
@@ -61,12 +62,7 @@ function request(action) {
   }).catch(fail);
   return requests;
 }
-canvas.addEventListener('pointerdown', event => {
-  event.preventDefault();
-  const bounds = canvas.getBoundingClientRect();
-  request({action: 'tap', a: Math.min(canvas.width - 1, Math.max(0, Math.floor((event.clientX - bounds.left) * canvas.width / bounds.width))),
-           b: Math.min(canvas.height - 1, Math.max(0, Math.floor((event.clientY - bounds.top) * canvas.height / bounds.height)))});
-});
+attachPointer(canvas, request);
 canvas.addEventListener('keydown', event => {
   if (event.key === 'b' || event.key === 'B') request({action: 'boot'});
 });

@@ -133,7 +133,13 @@ def main():
             f"\n--- {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source.relative_to(sdk)} ---\n\n{source.read_text()}"
         )
     (output / "LICENSES.txt").write_text("\n".join(notices))
-    for name in ["style.css", "app.js", "transport.js", "browser-worker.js"]:
+    for name in [
+        "style.css",
+        "app.js",
+        "transport.js",
+        "pointer.js",
+        "browser-worker.js",
+    ]:
         shutil.copy2(ROOT / "tools/simulator" / name, output / name)
     html = (ROOT / "tools/simulator/index.html").read_text()
     html = html.replace('data-runtime="native"', 'data-runtime="browser"')

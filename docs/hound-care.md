@@ -27,15 +27,29 @@ Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails k
 
 ## Play together — test build
 
-These features are in **0.1.0-alpha.2-pet.1** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+These features are in **0.1.0-alpha.2-pet.2** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
 
-### Fetch and tricks
+### Pet, fetch and gesture tricks
 
-Choose **Play fetch**, then tap the field to throw the ball. The selected dog runs out and brings it back; every fourth completed fetch includes a short keep-the-ball moment. Choose **Teach tricks** and tap a trick’s button to practice it. There are no swipe or drawn gestures.
+The yard has three modes along the bottom: **Pet / Fetch / Tricks**. It uses your chosen dog and outfit in landscape or portrait.
+
+- **Pet:** stroke back and forth across the hound’s head or body, or tap for a pat. Hearts and a happy pose acknowledge affection. Choose **Belly rub** above the field to lie the dog down; **Head rub** returns it to sitting. Pet mode keeps strokes separate from trick commands.
+- **Fetch:** drag the ball from the left side of the field and release it where you want the throw to land. A tap anywhere in the field also throws. The hound runs out and brings it back; every fourth completed fetch includes a short keep-the-ball moment. **Back** returns to the yard.
+- **Tricks:** use the gestures below inside the field. Choose **Buttons** for the existing trick list, or open **Teach tricks** from Play together. Unknown and locked gestures show a hint without awarding progress.
+
+| Trick | Gesture in Tricks mode |
+| --- | --- |
+| Sit | Swipe down |
+| Shake | Tap the highlighted paw |
+| Spin | Draw a broad, closed circle in either direction |
+| Roll Over | Swipe sideways |
+| Play Dead | Hold an empty patch of ground for about one second, then release |
+
+Keep gestures inside the field and finish within eight seconds. Releasing outside the field cancels the touch. The emulator also cancels a drag when its tab loses focus. The first touch on a dimmed or sleeping screen only wakes it. Completing Roll Over leaves the hound ready for a belly rub when you return to Pet mode.
 
 Sit starts unlocked. Three completed practices unlock the next trick in order: **Sit → Shake → Spin → Roll Over → Play Dead**. Five practices mark a trick mastered, and mastered tricks remain replayable. Bond, fetch totals, training and the camera-tree preference are saved separately for each breed; the equipped outfit remains shared.
 
-Completed fetch/trick rounds add 8/6 bond and 5 mood at most once per 15 seconds. Practice and fetch totals still count during that reward cooldown. Petting adds 2 bond at most once per 30 seconds. Bond never decays and reaches Buddies / Good Pals / Best Buddies / Inseparable at 50 / 150 / 350 / 700. Play does not award food, meals, detector XP or scent discoveries.
+Completed fetch/trick rounds add 8/6 bond and 5 mood at most once per 15 seconds. Practice and fetch totals still count during that reward cooldown. Yard petting adds 2 mood at most once per three seconds and 2 bond at most once per 30 seconds; happy feedback still responds during the cooldown. Bond never decays and reaches Buddies / Good Pals / Best Buddies / Inseparable at 50 / 150 / 350 / 700. Play does not award food, meals, detector XP or scent discoveries.
 
 Sniffing continues during play. An eligible alert, following warning or leaving the activity cancels the round without a reward. Manual play also works with sniffing paused. Reduced animation uses quieter poses.
 

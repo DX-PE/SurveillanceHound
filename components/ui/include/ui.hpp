@@ -4,6 +4,7 @@
 #include "sniffer/companion.hpp"
 #include "sniffer/display.hpp"
 #include "sniffer/follow.hpp"
+#include "sniffer/gesture.hpp"
 #include "sniffer/haptics.hpp"
 #include "sniffer/tag_watch.hpp"
 namespace sniffer::ui {
@@ -42,7 +43,8 @@ enum class Screen {
     Feedback,
     Play,
     Fetch,
-    Tricks
+    Tricks,
+    Yard
 };
 enum Request : uint32_t {
     Save = 1,
@@ -143,6 +145,21 @@ class View {
     unsigned display_brightness() const;
     display::Point saver_position() const;
     PlaySession play{};
+    TouchTrace touch_trace{};
+    Screen touch_screen{Screen::Home};
+    uint8_t touch_dog{};
+    bool touch_demo{}, touch_portrait{}, yard_tricks{}, yard_belly{};
+    uint64_t affection_until{}, affection_after{}, gesture_hint_until{};
+    const char *gesture_hint{};
+    void touch_down(int x, int y);
+    void touch_move(int x, int y);
+    void touch_up(int x, int y);
+    void touch_cancel() {
+        touch_trace.active = false;
+    }
+    bool touch_context() const;
+    void show_gesture_hint(const char *hint);
+    void pet_yard();
     PlayProgress &play_progress() {
         return collection().play[std::min<unsigned>(settings.character, dog_count - 1)];
     }
@@ -150,7 +167,8 @@ class View {
         return collection().play[std::min<unsigned>(settings.character, dog_count - 1)];
     }
     bool play_screen() const {
-        return screen == Screen::Play || screen == Screen::Fetch || screen == Screen::Tricks;
+        return screen == Screen::Play || screen == Screen::Fetch || screen == Screen::Tricks ||
+               screen == Screen::Yard;
     }
     bool start_play(PlayActivity activity, unsigned trick = 0, int target = 160);
     void cancel_play();

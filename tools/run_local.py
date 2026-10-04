@@ -89,6 +89,7 @@ def serve(executable, port):
                 "/": ("index.html", "text/html; charset=utf-8"),
                 "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                 "/transport.js": ("transport.js", "text/javascript; charset=utf-8"),
+                "/pointer.js": ("pointer.js", "text/javascript; charset=utf-8"),
                 "/style.css": ("style.css", "text/css; charset=utf-8"),
             }
             if self.path not in files:
@@ -113,6 +114,10 @@ def serve(executable, port):
                 command = request["action"]
                 if command not in (
                     "tap",
+                    "touch_down",
+                    "touch_move",
+                    "touch_up",
+                    "touch_cancel",
                     "rotate",
                     "screen",
                     "inject",

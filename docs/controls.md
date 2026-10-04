@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Controls and settings
 
-The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the emulator just as you would touch the board. This guide includes the unmerged [pet-play controls](hound-care.md#play-together-test-build); tricks use on-screen buttons, not swipe gestures.
+The bottom navigation is **HOUND / LOG / SCAN / SET**. Touch or drag on the emulator display just as you would on the board. This guide includes the unmerged [pet-play controls](hound-care.md#play-together-test-build), with gestures in the Play Yard and trick buttons as an alternative.
 
 ## Control reference
 
@@ -17,7 +17,8 @@ The bottom navigation is **HOUND / LOG / SCAN / SET**. Tap the display in the em
 | Scent Book → COVERAGE | Five help pages on supported signals, silent devices and detection limits; Back returns to the same book page |
 | Home → hound name / Settings → Dog wardrobe | Preview accessories, see requirements and equip unlocked gear |
 | Alert or Log → details → Snooze / Ignore | Quiet all alerts for 5/15/60 minutes or ignore the selected device/category |
-| Home → PLAY / Settings → Play together | Fetch, trick school, per-dog bond and the camera-tree toggle; test build only |
+| Home → PLAY / Settings → Play together | Open the Play Yard, trick school, per-dog bond and the camera-tree toggle; test build only |
+| Play together → Enter Play Yard | Pet for strokes/belly rubs; Fetch for drag-and-release throws; Tricks for down/paw/circle/sideways/hold gestures |
 | Settings → first page | Manage ignored scents, resume alerts, open Play together, wardrobe or Atmosphere |
 | Settings → More: Display → Display options | Brightness, immediate saved Panel inversion toggle, animation, color/touch test and screen saver |
 | Settings → More: Display → Display options → Screen saver / Timeouts | Configure independent idle timeouts or preview your bouncing hound; first waking touch only wakes |

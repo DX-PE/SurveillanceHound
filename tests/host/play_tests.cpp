@@ -19,7 +19,169 @@ static void render(View &v) {
         CHECK(tile.front() == 0xABCD && tile.back() == 0xABCD);
     }
 }
+static void interactions() {
+    for (bool portrait : {false, true}) {
+        Settings s;
+        s.onboarded = true;
+        s.portrait = portrait;
+        Pet pet;
+        View v(s, pet);
+        v.scanning = true;
+        v.screen = Screen::Yard;
+        v.now = 1000;
+        const int cx = v.width() / 2, y = v.height() - 208, ground = v.height() - 120;
+        // A stroke in Pet mode gives affection, never an accidental roll or detector reward.
+        v.touch_down(cx - 25, y + 48);
+        v.now += 200;
+        v.touch_move(cx + 25, y + 48);
+        v.now += 200;
+        v.touch_up(cx - 20, y + 50);
+        CHECK(pet.mood == 72 && pet.fullness == 70 && pet.meals == 0 && pet.xp == 0);
+        CHECK(v.play_progress().bond == 2 && v.play.activity == PlayActivity::None);
+        CHECK((v.play_progress().training == std::array<uint8_t, 5>{}));
+        CHECK(v.requests & Save);
+        v.requests = 0;
+        v.touch_down(cx, y + 48);
+        v.touch_up(cx, y + 48);
+        CHECK(pet.mood == 72 && !v.requests); // Cooldown, including repeated taps.
+        v.now += 3500;
+        v.touch_down(cx, y + 48);
+        v.touch_move(cx + 30, y + 48);
+        v.touch_cancel();
+        v.touch_up(cx + 30, y + 48);
+        CHECK(pet.mood == 72); // Cancel has no reward.
+        // Wake-only contact and wrong-context releases must not pet or click hidden controls.
+        v.display_mode = DisplayMode::Saver;
+        v.touch_down(cx, y + 48);
+        v.touch_move(cx + 30, y + 48);
+        v.touch_up(cx + 30, y + 48);
+        CHECK(pet.mood == 72 && v.screen == Screen::Yard);
+        v.touch_down(cx, y + 48);
+        s.character = 1;
+        v.touch_up(cx, y + 48);
+        CHECK(pet.mood == 72 && v.play_progress().bond == 0);
+        s.character = 0;
+        v.touch_down(cx, y + 48);
+        v.touch_move(cx, v.height() - 28);
+        v.touch_up(cx, v.height() - 28);
+        CHECK(v.screen == Screen::Yard && pet.mood == 72);
+        // Gesture tricks honor the same training requirements as their buttons.
+        v.tap(v.width() - 40, v.height() - 28);
+        CHECK(v.yard_tricks);
+        v.touch_down(cx + 35, y + 90);
+        v.now += 100;
+        v.touch_up(cx + 35, y + 90);
+        CHECK(v.play.activity == PlayActivity::None); // Shake is still locked.
+        for (int i = 0; i < 3; ++i) {
+            v.touch_down(cx, y + 8);
+            v.now += 300;
+            v.touch_move(cx + 2, y + 35);
+            v.now += 300;
+            v.touch_up(cx + 1, y + 72);
+            CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 0);
+            v.now += 4000;
+            v.tick_play();
+            CHECK(v.play_progress().training[0] == i + 1);
+        }
+        v.touch_down(cx + 35, y + 90);
+        v.now += 100;
+        v.touch_up(cx + 35, y + 90);
+        CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 1);
+        v.cancel_play();
+        v.play_progress().training.fill(5);
+        const std::array<TouchTrace::Point, 9> circle = {{{0, -50},
+                                                          {36, -36},
+                                                          {50, 0},
+                                                          {36, 36},
+                                                          {0, 50},
+                                                          {-36, 36},
+                                                          {-50, 0},
+                                                          {-36, -36},
+                                                          {0, -50}}};
+        for (bool reverse : {false, true}) {
+            for (size_t i = 0; i < circle.size(); ++i) {
+                auto point = circle[reverse ? circle.size() - 1 - i : i];
+                v.now += 100;
+                if (!i)
+                    v.touch_down(cx + point.x, y + 64 + point.y);
+                else
+                    v.touch_move(cx + point.x, y + 64 + point.y);
+            }
+            v.touch_up(cx, y + 14);
+            CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 2);
+            render(v);
+            v.cancel_play();
+        }
+        v.touch_down(cx - 45, y + 60);
+        v.now += 500;
+        v.touch_up(cx + 45, y + 62);
+        CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 3);
+        v.cancel_play();
+        v.touch_down(v.width() - 35, y + 85);
+        v.now += 850;
+        v.touch_up(v.width() - 35, y + 85);
+        CHECK(v.play.activity == PlayActivity::Trick && v.play.trick == 4);
+        v.cancel_play();
+        const auto progress = v.play_progress();
+        v.touch_down(cx, y + 30);
+        v.touch_up(cx + 22, y + 42);
+        CHECK(v.play.activity == PlayActivity::None && v.play_progress() == progress);
+        // Fetch drag doesn't throw until release. Outside/cancel/alerts never throw.
+        v.screen = Screen::Fetch;
+        v.touch_down(40, ground);
+        v.touch_move(cx, 140);
+        CHECK(v.play.activity == PlayActivity::None);
+        v.touch_up(v.width() - 50, 140);
+        CHECK(v.play.activity == PlayActivity::Fetch && v.play.target == v.width() - 50);
+        render(v);
+        v.cancel_play();
+        v.touch_down(40, ground);
+        v.touch_move(-1, 100);
+        v.touch_up(cx, 140);
+        CHECK(v.play.activity == PlayActivity::None);
+        v.touch_down(40, ground);
+        Detection d{};
+        d.category = Category::FLIPPER;
+        d.score = 90;
+        d.address = {2, 1, 2, 3, 4, 5};
+        v.event(d);
+        v.touch_up(cx, 140);
+        CHECK(v.screen == Screen::Home && v.play.activity == PlayActivity::None);
+        CHECK(v.play_progress() == progress);
+        v.alert_until = v.unlock_until = 0;
+        v.screen = Screen::Yard;
+        v.yard_tricks = false;
+        v.demo = true;
+        v.now += 30000;
+        v.touch_down(cx, y + 45);
+        v.touch_move(cx + 30, y + 45);
+        v.requests = 0;
+        v.touch_up(cx + 30, y + 45);
+        CHECK(v.preview_mood == 72 && !v.requests && v.companion.play[0] == progress);
+        for (unsigned dog = 0; dog < dog_count; ++dog)
+            for (bool reduced : {false, true}) {
+                s.character = dog;
+                s.reduced_animation = reduced;
+                v.collection().equipped = dog;
+                for (bool belly : {false, true}) {
+                    v.yard_belly = belly;
+                    v.affection_until = v.now + 500;
+                    render(v);
+                }
+                v.yard_tricks = true;
+                render(v);
+                v.yard_tricks = false;
+            }
+    }
+    TouchTrace trace;
+    trace.begin(10, 10, 1000);
+    for (int i = 0; i < 20000; ++i)
+        trace.add(20 + i % 400, 30 + i % 300);
+    CHECK(trace.count <= trace.points.size());
+    CHECK(trace.classify(999) == Gesture::Unknown && trace.classify(10000) == Gesture::Unknown);
+}
 int main() {
+    interactions();
     Settings s;
     s.onboarded = true;
     Pet pet;
@@ -34,11 +196,13 @@ int main() {
         v.tap(portrait ? 255 : 240, 81);
         CHECK(v.screen == Screen::Play);
         v.tap(40, 130);
+        CHECK(v.screen == Screen::Yard);
+        v.tap(v.width() / 2, v.height() - 28);
         CHECK(v.screen == Screen::Fetch);
         v.tap(210, 140);
         CHECK(v.play.activity == PlayActivity::Fetch);
         v.tap(40, v.height() - 70);
-        CHECK(v.screen == Screen::Play && v.play.activity == PlayActivity::None);
+        CHECK(v.screen == Screen::Yard && v.play.activity == PlayActivity::None);
         CHECK(v.play_progress().bond == 0);
     }
     s.portrait = false;

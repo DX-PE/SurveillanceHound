@@ -3,7 +3,7 @@
 
 Updated **2026-10-04**. Current prerelease: **v0.1.0-alpha.2**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
 
-This checkout also contains **0.1.0-alpha.2-pet.1**, an unmerged pet-play test build installed on one development Hosyond. Fetch, tricks, per-dog bond and the camera-tree scene are described in [hound care](hound-care.md#play-together-test-build). They are not included in the public alpha.2 installer. Their visual/reboot acceptance is separate from the five confirmed roadmap features below.
+This checkout also contains **0.1.0-alpha.2-pet.2**, an unmerged pet-play test build for one development Hosyond. The Play Yard adds direct petting, belly rubs, drag-to-throw fetch and five gesture tricks to the existing per-dog bond and camera-tree scene. See [hound care](hound-care.md#play-together-test-build). They are not included in the public alpha.2 installer. Their visual/reboot acceptance is separate from the five confirmed roadmap features below.
 
 ## Current capabilities
 

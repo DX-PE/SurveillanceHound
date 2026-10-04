@@ -27,6 +27,8 @@ static std::array<uint8_t, 32> session_key;
 DMA_ATTR static uint16_t tile[ui::View::max_tile_pixels];
 static bool radio_started{}, calibrating{}, was_touch{}, was_button{};
 static board::Point raw_points[3];
+static display::Point last_contact{};
+static uint64_t last_contact_ms{};
 
 static uint64_t button_at{}, demo_at{}, last_touch{}, last_diag{};
 static SaveRetry saves;
@@ -160,6 +162,11 @@ void app_task(void *) {
         if (pressed) {
             view.touch_x = raw_touch.x;
             view.touch_y = raw_touch.y;
+            last_contact_ms = view.now;
+            if (!calibrating && state.calibration.valid) {
+                const auto point = board::map(raw_touch, state.calibration);
+                last_contact = display::from_portrait({point.x, point.y}, state.settings.portrait);
+            }
         }
         if (pressed && !was_touch && view.now - last_touch > 150) {
             last_touch = view.now;
@@ -184,9 +191,7 @@ void app_task(void *) {
                         view.calibration_step = 0;
                 }
             } else if (state.calibration.valid) {
-                auto point = board::map(raw_touch, state.calibration);
-                auto rotated = display::from_portrait({point.x, point.y}, state.settings.portrait);
-                view.tap(rotated.x, rotated.y);
+                view.touch_down(last_contact.x, last_contact.y);
             } else if (view.screen == ui::Screen::Welcome) {
                 // Before calibration, BOOT chooses the conservative US channel plan.
                 // A tap starts calibration; region remains US until Settings is usable.
@@ -195,10 +200,14 @@ void app_task(void *) {
                 view.screen = ui::Screen::Calibration;
             }
         }
-        if (pressed && was_touch && !view.saver_preview)
-            view.wake_display(); // A held touch is activity, without repeating its
-                                 // action.
-        was_touch = pressed;
+        if (pressed && was_touch && !calibrating && state.calibration.valid)
+            view.touch_move(last_contact.x, last_contact.y);
+        // Brief resistive-panel sample dropouts must not split a drag into taps.
+        const bool released = was_touch && !pressed && view.now - last_contact_ms >= 120;
+        if (released && !calibrating)
+            view.touch_up(last_contact.x, last_contact.y);
+        if (pressed || released)
+            was_touch = pressed;
         bool button = board::button();
         if (button && !was_button) {
             button_at = view.now;
@@ -223,6 +232,7 @@ void app_task(void *) {
         uint32_t request = view.requests;
         view.requests = 0;
         if (request & ui::Calibrate) {
+            view.touch_cancel();
             radio::pause(true);
             view.follow.restart(view.now);
             view.tag_watch.clear();
