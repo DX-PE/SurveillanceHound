@@ -151,7 +151,7 @@ def main():
         '<a href="../lab/" target="_top">Back to the guide</a>',
     )
     html = html.replace(
-        "<span>0.1.0-alpha.2 / FIELD LAB</span>",
+        "<span>0.1.0-alpha.3 / FIELD LAB</span>",
         '<a href="./LICENSES.txt" target="_blank" rel="noopener">Copyright 2026 Jascha Wanger · Licenses</a>',
     )
     (output / "index.html").write_text(html)
