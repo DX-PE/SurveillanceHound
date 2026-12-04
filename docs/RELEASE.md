@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Release gate
 
-Public **v0.1.0-alpha.2** is a development prerelease. The checklist below gates a completed **v0.1.0**, not the already-published alpha. [Current status](STATUS.md) and [hardware evidence](HARDWARE.md#acceptance-measurements) record the checks that have passed.
+Public **v0.1.0-alpha.3** is a development prerelease. The checklist below gates a completed **v0.1.0**, not the already-published alpha. [Current status](STATUS.md) and [hardware evidence](HARDWARE.md#acceptance-measurements) record the checks that have passed.
 
 - [x] Implement the requested software follow-up in STATUS.md.
 - [ ] Verify every production rule independently and retain primary-source evidence.

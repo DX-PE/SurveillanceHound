@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Detection expansion: research and coding handoff for items 1–8
 
-Reviewed **2026-09-23**, against commit `37c33927a074d22a2a41e53b3ce6d11647a695c3`. This is the implementation handoff for [roadmap items 1–8](ROADMAP.md). The research itself added no enabled rules or hardware validation. The reviewed baseline was **67 rules / 19 categories**; current alpha.2 coverage is **82 / 21**, described in [additional signatures](signature-expansion.md). This independent vendor/standards review does not retroactively verify the historical signature catalogue.
+Reviewed **2026-09-23**, against commit `37c33927a074d22a2a41e53b3ce6d11647a695c3`. This is the implementation handoff for [roadmap items 1–8](ROADMAP.md). The research itself added no enabled rules or hardware validation. The reviewed baseline was **67 rules / 19 categories**; current alpha.3 coverage is **82 / 21**, described in [additional signatures](signature-expansion.md). This independent vendor/standards review does not retroactively verify the historical signature catalogue.
 
 ## Implementation status (2026-09-23)
 

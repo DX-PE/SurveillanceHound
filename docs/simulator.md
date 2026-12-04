@@ -35,11 +35,11 @@ The preview advances the virtual clock through ten minutes of eligible sightings
 
 On wide windows, scroll either control panel independently while keeping the device in the same capture region. Sample, signal and preview buttons do not scroll the page automatically. Smaller windows stack the controls under the display. Use **Reset test session** to clear the emulator's temporary state, or **Try first boot** to rehearse onboarding.
 
-## Pet-play previews — test build
+## Play previews
 
-This checkout includes the unmerged pet-play experiment. **Preview tree pee**, directly beneath the device, starts or restarts the scene immediately with your chosen dog. It wakes Home, resumes simulated sniffing, enables the tree scene and clears active simulated alerts without advancing time or changing progress.
+Alpha.3 includes play previews. **Preview tree pee**, directly beneath the device, starts or restarts the scene immediately with your chosen dog. It wakes Home, resumes simulated sniffing, enables the tree scene and clears active simulated alerts without advancing time or changing progress.
 
-Use the **Play Yard** shortcut or Home → **PLAY → Enter Play Yard** for petting, belly rubs, drag-to-throw fetch and gesture tricks. Choose **Pet** or **Tricks** before stroking or drawing on the display. **Buttons** in Tricks mode opens the tap-based trick list. All tricks are available immediately. **Trick School** offers optional practice, while **Preview mastery** fills the temporary session’s mastery counters without changing the real dog’s saved progress. **Wait 20 seconds** advances the virtual clock. Leaving the canvas, switching tabs or an alert cancels a held gesture. Once the alert is cleared or expires, the emulator returns to the previous play screen and mode, unless you choose another page. See [Play together](hound-care.md#play-together-test-build) for the gesture reference, automatic tree timing and saved bond behavior. The public alpha.2 lab does not include these controls.
+Use the **Play Yard** shortcut or Home → **PLAY → Enter Play Yard** for petting, belly rubs, drag-to-throw fetch and gesture tricks. Choose **Pet** or **Tricks** before stroking or drawing on the display. **Buttons** in Tricks mode opens the tap-based trick list. All tricks are available immediately. **Trick School** offers optional practice, while **Preview mastery** fills the temporary session’s mastery counters without changing the real dog’s saved progress. **Wait 20 seconds** advances the virtual clock. Leaving the canvas, switching tabs or an alert cancels a held gesture. Once the alert is cleared or expires, the emulator returns to the previous play screen and mode, unless you choose another page. See [Play together](hound-care.md#play-together-test-build) for the gesture reference, automatic tree timing and saved bond behavior.
 
 ## Other previews
 

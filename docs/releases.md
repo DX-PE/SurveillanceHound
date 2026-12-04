@@ -1,6 +1,36 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Release notes
 
+## v0.1.0-alpha.3 — December 4, 2026
+
+[Download alpha.3](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.3) · [Browser installer](flash.md) · [Play guide](hound-care.md#play-together)
+
+Development prerelease for the **Hosyond 4-inch / LCDWiki E32R40T**. Additional board support is coming soon.
+
+### Changes since alpha.2
+
+- **Play Yard:** petting, belly rubs, drag-to-throw fetch and five gesture tricks using your selected dog and outfit.
+- **Optional Trick School:** Sit, Shake, Spin, Roll Over and Play Dead all work immediately through gestures or buttons. Practice in any order for mastery and bond; no prerequisites.
+- **Per-dog progress:** persistent bond, fetch totals and practice counters. Play improves mood without adding food, detector XP or sightings.
+- **Camera-tree scene:** during a quiet patrol, the hound visits a tree made of CCTV cameras and pees on it. The scene has its own toggle and an instant emulator preview.
+- **Stylus input:** samples between display tiles, preserves long circle shapes, tolerates brief missed readings and cancels safely on page changes or input overflow.
+- **Alert return:** clearing or expiring an alert returns to the previous play screen and mode. Interrupted gestures/games are canceled without rewards; deliberate navigation cancels the return.
+- **Browser lab and docs:** matching gestures, previews, optional-school labels and updated play/upgrade guidance. Detection coverage remains 82 enabled rules across 21 categories.
+
+### Installing or upgrading
+
+The [browser installer](flash.md) performs a full installation and resets on-board settings, ignores and hound progress. It does not erase the SD card. To preserve saved data with the matching partition layout, use the firmware ZIP’s `INSTALL.md` **application-only update at `0x10000`** after safe SD eject and a private backup.
+
+Companion V3 migrates to V4 while retaining ignores, discoveries and outfit; new play records begin at zero. Existing V4 test-build progress is retained. Older releases cannot read V4, and older test builds can reject practice earned out of prerequisite order. Downgrade with the same board’s pre-update backup, accepting the loss of later progress.
+
+Downloads include the application, merged factory image, firmware/install ZIP, static docs/lab ZIP, build metadata, license evidence and SHA-256 checksums. `BUILD-INFO.json` identifies the firmware source separately from the documentation/packaging commit.
+
+### Validation and limits
+
+The preceding feature build was installed on a development Hosyond with saved-state preservation and startup/radio health verified. Circle recognition was confirmed on hardware; optional practice was checked in the emulator and host tests. The release build changes version metadata. Broader physical play/reboot acceptance remains open; see [play validation](testing.md#pet-play-development-branch).
+
+This remains an **alpha**: controlled RF accuracy, capture loss, formal soak, power measurements, further board/card combinations and final license/release acceptance remain open. Optional vibration hardware is untested. Radio evidence does not prove surveillance, and Travel Watch does not prove movement.
+
 ## v0.1.0-alpha.2 — October 3, 2026
 
 [Download alpha.2](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.2) · [Browser installer](flash.md) · [Current status](STATUS.md)

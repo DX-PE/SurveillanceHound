@@ -80,13 +80,13 @@ Older generated `sdkconfig` files keep their previous values: regenerate or expl
 
 `components/storage/state_store.cpp` is the shared production NVS writer/loader. CRC-protected generation slots commit a complete state; newer state generations require their companion and appearance parts rather than silently dropping ignores or preferences. Record versions are independent of the overall state envelope:
 
-This branch adds **Companion V4 (1,152 bytes)** for per-dog play records and migrates the public V3 format below. See [test-build validation and rollback](testing.md#pet-play-development-branch). Other rows still describe the current branch.
+Alpha.3 adds **Companion V4 (1,152 bytes)** for per-dog play records and migrates the alpha.2 V3 format. See [play validation and rollback](testing.md#pet-play-development-branch).
 
-| Record | Public alpha.2 format | Upgrade behavior |
+| Record | Current format | Upgrade behavior |
 | --- | --- | --- |
 | State envelope | V5 | Migrates legacy whole-state and split-record saves; V5 requires appearance and companion records |
 | Settings | V5, 40 bytes | V4 expanded category masks; V5 adds saved volume in the former padding byte. Old sound on/off is retained, with Low when enabled |
-| Companion | V3, 1,096 bytes | Frozen V1/V2 readers preserve earlier 16/64-entry ignores, outfit and discoveries; V3 expands to 21 categories |
+| Companion | V4, 1,152 bytes | Frozen V1/V2/V3 readers preserve ignores, outfit and discoveries; V4 adds per-dog bond, practice, fetch totals and camera-tree preference |
 | Appearance | V3, 12 bytes | Retains theme, scene, speech, panel and inversion; older versions receive 2/5/15-minute idle defaults |
 | Pet | 21 category counters | A frozen 19-category reader preserves older XP, meals, needs and counters |
 

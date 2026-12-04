@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Surveillance Hound
 
-An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Bluetooth clues and local logs. **[v0.1.0-alpha.2 prerelease](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.2).** A match describes radio evidence, not intent or proof of surveillance.
+An offline ESP32 radio-observation companion: six pixel dogs, passive Wi-Fi/Bluetooth clues and local logs. **[v0.1.0-alpha.3 prerelease](https://github.com/DX-PE/SurveillanceHound/releases/tag/v0.1.0-alpha.3).** A match describes radio evidence, not intent or proof of surveillance.
 
 ![Surveillance Hound firmware UI](docs/ui-preview.png)
 
-> **Pet-play test build:** adds a Play Yard for petting, belly rubs, drag-to-throw fetch and gesture tricks, plus per-dog bonding and a quiet-period camera-tree gag. This experiment is for one development board and has not been merged into the public release.
+**Play with your hound:** petting, belly rubs, drag-to-throw fetch, five immediately available gesture tricks, optional Trick School, per-dog bond and a quiet-period camera-tree scene. [Play guide](https://surveillancehound.dx.pe/hound-care/#play-together).
 
 ## Documentation
 

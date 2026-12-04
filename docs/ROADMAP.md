@@ -17,9 +17,9 @@ All five features below were confirmed hardware validated on the Hosyond 4-inch 
 
 The implementation uses 64 saved ignore slots and six wardrobe choices (classic plus five accessories). Snooze is global and temporary; ignores target a device/category. These features keep demo state separate and in RAM only. See the [hound care and wardrobe guide](hound-care.md#scent-book-and-outfits) for controls and unlock requirements.
 
-## Pet play — development branch
+## Pet play — alpha.3
 
-Implemented for isolated testing on one development board: a Play Yard with head/body petting, belly rubs, drag-and-release fetch, gesture tricks with button alternatives, permanent per-dog bond, and the quiet-period CCTV camera tree scene. See the [controls and acceptance checks](testing.md#pet-play-development-branch). Gesture input is bounded and cancels when an alert interrupts play. Public release and merge remain pending development-board feedback.
+Included in alpha.3: a Play Yard with head/body petting, belly rubs, drag-and-release fetch, gesture tricks with button alternatives, permanent per-dog bond, and the quiet-period CCTV camera tree scene. See the [controls and acceptance checks](testing.md#pet-play-development-branch). Gesture input is bounded and cancels when an alert interrupts play. Trick School is optional and all tricks are immediately available. Broader hardware and reboot acceptance remain open.
 
 ## Planned additions
 

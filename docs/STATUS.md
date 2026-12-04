@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Development status
 
-Updated **2026-10-04**. Current prerelease: **v0.1.0-alpha.2**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
+Updated **2026-12-04**. Current prerelease: **v0.1.0-alpha.3**. Full hardware and RF acceptance remain open; see [release notes](releases.md).
 
-This checkout also contains **0.1.0-alpha.2-pet.5**, an unmerged pet-play test build installed on one development Hosyond with saved-state preservation and startup health verified. Pet.5 makes every trick available from the start and keeps Trick School optional, preserving practice and bond. It retains pet.4’s stylus sampling between display tiles and circle-shape preservation. It retains pet.3’s return to the original play screen after an alert is cleared. The Play Yard adds direct petting, belly rubs, drag-to-throw fetch and five gesture tricks to the existing per-dog bond and camera-tree scene. See [hound care](hound-care.md#play-together-test-build) and [test results](testing.md#pet-play-development-branch). They are not included in the public alpha.2 installer. Their visual/reboot acceptance is separate from the five confirmed roadmap features below.
+Alpha.3 adds Play Yard with direct petting, belly rubs, drag-to-throw fetch, five immediately available gesture tricks, optional Trick School, per-dog bond and the camera-tree scene. It also improves stylus sampling and restores the original play screen after an alert clears. The preceding feature build was installed on a development Hosyond with saved-state preservation and startup health verified; broader physical play/reboot acceptance remains open. See [hound care](hound-care.md#play-together) and [validation](testing.md#pet-play-development-branch).
 
 ## Current capabilities
 
@@ -26,7 +26,7 @@ Optional [LRA vibration alerts](vibration.md) add independent Off / Alerts + Wat
 | Tag identity | Supported Samsung broadcast identity/state; selected-card Ignore fix; 64 saved ignores | Long-run recognition through ID rotation; AirTag rotation continuity is not implemented |
 | Travel Watch | Ten-minute repeated-presence heuristic, progress and red warning; trigger seen on Hosyond | Controlled moving/stationary tests; no GPS or confirmed movement |
 | Storage | Incremental SD validation, export feedback, safe eject, internal saves and authenticated ignore backups | Reader-based export/backup file checks, long exports and further SD/card combinations |
-| Builds and tests | Pinned ESP-IDF 6.0.2; 20 host suites in this test branch, seeded mutation checks, native/Wasm parity and release build passed | Final release sign-off and the remaining physical/RF gates |
+| Builds and tests | Pinned ESP-IDF 6.0.2; 20 host suites, seeded mutation checks, native/Wasm parity and release build passed | Final release sign-off and the remaining physical/RF gates |
 | Audio and vibration | Speaker startup fix, saved volume and manual test; optional LRA alert patterns | Calibrated speaker output/current, distortion, and physical motor/driver operation |
 | Memory and power | Bounded queues, diagnostics, memory reductions, manual calibration and audio off by default | 80 KB minimum-heap target, measured power, battery tests and formal eight-hour soak |
 | Documentation | Hound-themed Zensical site, browser lab and combined docs/lab workflow | Recheck the built artifact and deployment for each future publication |

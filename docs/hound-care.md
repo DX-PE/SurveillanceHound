@@ -25,9 +25,11 @@ Outfit unlocks stay earned until **Reset progress**, which also clears the Scent
 
 Choose Corgi, Beagle, Shiba, Husky, Labrador or Dalmatian. Dark ears and tails keep a light outline in dark scenes and on the saver. All characters and food sprites are [original project artwork](assets.md).
 
-## Play together — test build
+<span id="play-together-test-build"></span>
 
-These features are in **0.1.0-alpha.2-pet.5** for one development board. They are not in the public alpha.2 release. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
+## Play together
+
+Available in **v0.1.0-alpha.3**. Open **PLAY** beside the dog’s name on Home, or **Settings → Play together**, then **Enter Play Yard**. The rest of the name bar still opens the wardrobe; **BOOK** opens the Scent Book.
 
 ### Pet, fetch and gesture tricks
 
@@ -45,7 +47,7 @@ The yard has three modes along the bottom: **Pet / Fetch / Tricks**. It uses you
 | Roll Over | Swipe sideways |
 | Play Dead | Hold an empty patch of ground for about one second, then release |
 
-On the Hosyond, pet.4 samples the stylus between display tiles so quick strokes can be captured during a slow screen redraw. Draw a broad closed circle for Spin, then lift the stylus. Spin works without practicing any other trick first.
+On the Hosyond, Hound samples the stylus between display tiles so quick strokes can be captured during a slow screen redraw. Draw a broad closed circle for Spin, then lift the stylus. Spin works without practicing any other trick first.
 
 Keep gestures inside the field and finish within eight seconds. Releasing outside the field cancels the touch. The emulator also cancels a drag when its tab loses focus. The first touch on a dimmed or sleeping screen only wakes it. Completing Roll Over leaves the hound ready for a belly rub when you return to Pet mode.
 
@@ -63,4 +65,4 @@ With **Camera tree: On**, a hound on Home may walk over to a tree made of seven 
 
 In the local emulator, click **Preview tree pee** directly beneath the device display. It starts or restarts the animation immediately without advancing the clock, keeping the selected dog, outfit and progress. It wakes the screen, resumes simulated sniffing, enables the tree scene and clears active simulated alerts. Existing Watch entries are acknowledged for the preview; the Watch remains armed. This preview does not change the board’s quiet-period timing.
 
-Progress uses internal flash and needs no SD card. **Reset progress** also resets play progress for all dogs. The Companion V4 migration retains existing ignores, discoveries and outfit. An older release cannot read that format: a downgrade requires the same board’s private pre-test backup and loses later progress. See [test-build validation](testing.md#pet-play-development-branch).
+Progress uses internal flash and needs no SD card. **Reset progress** also resets play progress for all dogs. The Companion V4 migration retains existing ignores, discoveries and outfit. An older release cannot read that format: a downgrade requires the same board’s private pre-update backup and loses later progress. See [play validation](testing.md#pet-play-development-branch).

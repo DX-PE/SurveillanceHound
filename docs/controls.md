@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Controls and settings
 
-The bottom navigation is **HOUND / LOG / SCAN / SET**. Touch or drag on the emulator display just as you would on the board. This guide includes the unmerged [pet-play controls](hound-care.md#play-together-test-build), with gestures in the Play Yard and trick buttons as an alternative.
+The bottom navigation is **HOUND / LOG / SCAN / SET**. Touch or drag on the emulator display just as you would on the board. This guide includes the [play controls](hound-care.md#play-together-test-build), with gestures in the Play Yard and trick buttons as an alternative.
 
 ## Control reference
 

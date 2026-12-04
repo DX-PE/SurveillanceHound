@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Detection coverage and limits
 
-The alpha.2 pack has **82 enabled rules covering all 21 categories**, plus three disabled candidates. See [additional signatures](signature-expansion.md) for the October 3 additions, sources and migration notes. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
+The alpha.3 pack has **82 enabled rules covering all 21 categories**, plus three disabled candidates. See [additional signatures](signature-expansion.md) for the October 3 additions, sources and migration notes. Rules describe observable clues, with conservative labels and confidence caps. Source review is separate from a measured product-identification accuracy. All are spoofable.
 
 | Category | Clues used | Important limit |
 |---|---|---|

@@ -17,9 +17,9 @@ An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps 
 
 </div>
 
-!!! note "Pet-play test build"
+!!! note "Play together"
 
-    This local checkout includes unmerged fetch, tricks, bond and camera-tree features. The browser installer still offers public alpha.2. See [the play guide](hound-care.md#play-together-test-build) for test-build controls.
+    Alpha.3 includes petting, fetch, immediately available tricks, optional Trick School, bond and the camera-tree scene. See [the play guide](hound-care.md#play-together).
 
 ## Pick your trail
 
@@ -55,7 +55,7 @@ An offline ESP32 companion that notices nearby Wi-Fi and Bluetooth clues, keeps 
 
 Six dogs, local discoveries, earned outfits and a passive receiver for selected 2.4 GHz Wi-Fi management frames and legacy BLE advertisements. The application does not associate, probe, advertise, inject frames or upload observations. [See all features](features.md).
 
-!!! info "Alpha release · 0.1.0-alpha.2"
+!!! info "Alpha release · 0.1.0-alpha.3"
 
     Adds passive signatures, saved speaker volume and optional vibration alerts. See [release notes](releases.md). Hardware checks and host regression tests are recorded. The maintainer reports cold-boot, display/touch and missing/full/interrupted SD checks tested. Controlled RF accuracy, power measurements and formal release acceptance remain open. See [current status](STATUS.md) and [release gates](RELEASE.md).
 

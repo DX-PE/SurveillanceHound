@@ -11,7 +11,7 @@ Open [Try the Hound](lab.md) for the browser lab, with synthetic sightings and t
 
 [Buy the tested Hosyond 4-inch ESP32 board](https://amzn.to/4d4VI5R) (affiliate link).
 
-The [browser flasher](flash.md) installs the current alpha.2 prerelease without an SDK. It performs a full installation, resetting settings, ignored identities and game progress. Additional board support is coming soon.
+The [browser flasher](flash.md) installs the current alpha.3 prerelease without an SDK. It performs a full installation, resetting settings, ignored identities and game progress. Additional board support is coming soon.
 
 To build from source instead, use the pinned SDK and a repository path without spaces. After activating ESP-IDF:
 
