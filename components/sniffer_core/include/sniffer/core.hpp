@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace sniffer {
-constexpr char firmware_version[] = "0.1.0-alpha.2-pet.1";
+constexpr char firmware_version[] = "0.1.0-alpha.3";
 constexpr size_t legacy_category_count = 19;
 constexpr size_t category_count = 21;
 enum class Category : uint8_t {
